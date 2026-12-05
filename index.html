@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
+      darkMode: 'media',
       theme: {
         extend: {
           fontFamily: {
@@ -109,7 +109,7 @@
     </header>
 
     <!-- Full-Screen Centered Coming Soon Writing Stage -->
-    <main class="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-12 text-center">
+    <main class="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 pb-16 text-center">
       <div class="w-full max-w-3xl mx-auto flex flex-col items-center">
 
         <!-- Interactive Writing Animation Headline -->
@@ -182,59 +182,10 @@
       </div>
     </main>
 
-    <!-- Minimal Bottom Theme Toggle -->
-    <footer class="w-full max-w-6xl mx-auto px-5 sm:px-8 pb-7 sm:pb-9 flex items-center justify-center">
-      <button
-        id="theme-toggle"
-        type="button"
-        aria-label="Toggle dark mode"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white/90 hover:bg-white text-[#334155] border border-[#D8E2DD] shadow-sm dark:bg-darkgrey-surface dark:hover:bg-darkgrey-hover dark:text-darkgrey-text dark:border-darkgrey-border transition-colors cursor-pointer"
-      >
-        <svg id="icon-moon" class="w-4 h-4 text-[#1B7F56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-        </svg>
-        <svg id="icon-sun" class="w-4 h-4 text-emeraldbrand-bright hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-        <span id="theme-label">Dark Mode</span>
-      </button>
-    </footer>
-
   </div>
 
   <script>
     (function () {
-      const htmlEl = document.documentElement;
-      const themeToggleBtn = document.getElementById('theme-toggle');
-      const themeLabel = document.getElementById('theme-label');
-      const iconMoon = document.getElementById('icon-moon');
-      const iconSun = document.getElementById('icon-sun');
-
-      // Theme Persistence & Neutral Dark Grey Toggle
-      function applyTheme(isDark) {
-        if (isDark) {
-          htmlEl.classList.add('dark');
-          themeLabel.textContent = 'Light Mode';
-          iconMoon.classList.add('hidden');
-          iconSun.classList.remove('hidden');
-        } else {
-          htmlEl.classList.remove('dark');
-          themeLabel.textContent = 'Dark Mode';
-          iconSun.classList.add('hidden');
-          iconMoon.classList.remove('hidden');
-        }
-      }
-
-      const savedTheme = localStorage.getItem('scholixia-theme');
-      applyTheme(savedTheme === 'dark');
-
-      themeToggleBtn.addEventListener('click', function () {
-        const nextDark = !htmlEl.classList.contains('dark');
-        localStorage.setItem('scholixia-theme', nextDark ? 'dark' : 'light');
-        applyTheme(nextDark);
-      });
-
       // Live Character-by-Character Writing Animation
       const typedTarget = document.getElementById('typed-target');
       const penNib = document.getElementById('pen-nib');
