@@ -3,271 +3,281 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scholixia — Coming Soon</title>
+  <title>Scholixia — One Connected Platform. A Smarter Way to Manage Schools.</title>
+
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Strict Brand Design Tokens -->
   <script>
     tailwind.config = {
-      darkMode: 'media',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
           },
           colors: {
-            emeraldbrand: {
-              primary: '#1B7F56',
-              hover: '#156645',
-              bright: '#22A871',
+            brand: {
+              emerald: '#167B50',
+              forest: '#263B32',
+              bg: '#F5F7F6',
+              white: '#FFFFFF',
+              secondary: '#64748B',
+              light: '#E8F3ED',
             },
-            darkgrey: {
-              bg: '#121212',
-              surface: '#1E1E1E',
-              hover: '#262626',
-              border: '#2E2E2E',
-              text: '#F5F5F5',
-              muted: '#A3A3A3',
-            }
-          }
-        }
-      }
+          },
+        },
+      },
     };
   </script>
-  <style>
-    @keyframes caretBlink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
 
-    @keyframes nibWrite {
+  <style>
+    /* Subtle, restrained pulse for the live status indicator */
+    @keyframes gentlePulse {
       0%, 100% {
-        transform: translate(0, 0) rotate(-14deg);
+        opacity: 1;
+        transform: scale(1);
       }
       50% {
-        transform: translate(1.5px, -3.5px) rotate(-8deg);
+        opacity: 0.4;
+        transform: scale(0.9);
       }
     }
-
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .writing-caret {
-      animation: caretBlink 0.78s infinite;
-    }
-
-    .nib-active {
-      animation: nibWrite 0.22s ease-in-out infinite;
-    }
-
-    .swoosh-path {
-      stroke-dasharray: 420;
-      stroke-dashoffset: 420;
-      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .swoosh-path.drawn {
-      stroke-dashoffset: 0;
-    }
-
-    .fade-up {
-      animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .char-ink {
-      display: inline-block;
-      transition: opacity 0.14s ease-out, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    .status-dot {
+      animation: gentlePulse 3s ease-in-out infinite;
     }
   </style>
 </head>
-<body class="bg-[#F5F7F6] text-[#0F172A] dark:bg-darkgrey-bg dark:text-darkgrey-text font-sans antialiased selection:bg-[#1B7F56]/20 selection:text-[#1B7F56] dark:selection:bg-emeraldbrand-bright/25 dark:selection:text-emeraldbrand-bright transition-colors duration-200">
 
-  <div class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+<body class="min-h-screen bg-[#F5F7F6] text-[#263B32] font-sans antialiased selection:bg-[#167B50]/15 selection:text-[#167B50] overflow-x-hidden flex flex-col">
+  <!-- Soft, Wide Ambient Emerald Radial Glow on Clean Off-White Canvas -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div
+      class="absolute top-12 left-1/2 -translate-x-1/2 w-[72rem] h-[42rem] rounded-full blur-3xl"
+      style="
+        background: radial-gradient(
+          ellipse at 50% 42%,
+          rgba(22, 123, 80, 0.075) 0%,
+          rgba(232, 243, 237, 0.35) 48%,
+          rgba(245, 247, 246, 0) 76%
+        );
+      "
+    ></div>
+  </div>
 
-    <!-- Minimal Top-Left Brand Header -->
-    <header class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 sm:pt-8">
-      <div class="inline-flex items-center gap-2.5 select-none" aria-label="Scholixia">
-        <div class="w-9 h-9 rounded-lg bg-[#1B7F56] dark:bg-emeraldbrand-bright flex items-center justify-center shadow-sm shadow-[#1B7F56]/25">
-          <svg class="w-5 h-5 text-white dark:text-[#121212]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-            <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
-          </svg>
-        </div>
-        <span class="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A] dark:text-darkgrey-text">
-          Scholixia
-        </span>
-      </div>
-    </header>
-
-    <!-- Full-Screen Centered Coming Soon Writing Stage -->
-    <main class="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 pb-16 text-center">
-      <div class="w-full max-w-3xl mx-auto flex flex-col items-center">
-
-        <!-- Interactive Writing Animation Headline -->
-        <div
-          id="writing-stage"
-          role="button"
-          tabindex="0"
-          title="Click to replay writing animation"
-          aria-label="Coming Soon — click to replay writing animation"
-          class="group relative inline-flex flex-col items-center cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B7F56]/40 rounded-2xl px-3 py-2"
-        >
-          <h1 class="text-[2.6rem] sm:text-6xl md:text-7xl lg:text-[5rem] font-extrabold tracking-tight leading-[1.22] pb-2 whitespace-nowrap text-[#0F172A] dark:text-darkgrey-text flex items-center justify-center">
-            <span id="typed-target" class="inline-flex items-baseline"></span>
-            <span id="pen-cursor" class="inline-flex items-center ml-1 sm:ml-1.5 relative">
-              <!-- Live Ink Caret -->
-              <span class="writing-caret inline-block w-[3px] sm:w-[3.5px] h-[0.9em] rounded-full bg-[#1B7F56] dark:bg-emeraldbrand-bright"></span>
-              <!-- Emerald Fountain Pen Nib -->
-              <svg
-                id="pen-nib"
-                class="nib-active w-5 h-5 sm:w-7 sm:h-7 text-[#1B7F56] dark:text-emeraldbrand-bright -ml-0.5 -mt-6 sm:-mt-8 drop-shadow-sm transition-opacity duration-300"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 19l7-7 3 3-7 7-3-3z" />
-                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
-                <path d="M2 2l7.586 7.586" />
-                <circle cx="11" cy="11" r="2" />
-              </svg>
-            </span>
-          </h1>
-
-          <!-- Self-Drawing Emerald SVG Ink Swoosh Underline -->
+  <!-- ===================================================================== -->
+  <!-- 1. MINIMAL STICKY HEADER                                              -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 w-full bg-[#F5F7F6]/85 backdrop-blur-md border-b border-[#263B32]/[0.06]">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-[4.5rem] flex items-center justify-between">
+      <!-- Left: Custom Geometric Scholixia Logo Mark + Wordmark -->
+      <a href="#" class="inline-flex items-center gap-3 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-[#167B50] flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.02]">
           <svg
-            class="w-48 sm:w-72 md:w-80 h-4 -mt-1 overflow-visible"
-            viewBox="0 0 320 18"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
             fill="none"
+            xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
             <path
-              id="ink-swoosh"
-              class="swoosh-path"
-              d="M6 12.5C92 4.5 224 4.5 314 13.5"
-              stroke="url(#emeraldSwooshGrad)"
-              stroke-width="4"
+              d="M4.5 16.5C7 15.2 9.5 15.2 12 16.5C14.5 15.2 17 15.2 19.5 16.5"
+              stroke="#FFFFFF"
+              stroke-width="2"
               stroke-linecap="round"
+              stroke-linejoin="round"
             />
-            <defs>
-              <linearGradient id="emeraldSwooshGrad" x1="0" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#1B7F56" />
-                <stop offset="55%" stop-color="#22A871" />
-                <stop offset="100%" stop-color="#1B7F56" />
-              </linearGradient>
-            </defs>
+            <path
+              d="M12 5.25L18.75 9.25L12 13.25L5.25 9.25L12 5.25Z"
+              stroke="#FFFFFF"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="12" cy="9.25" r="1.35" fill="#FFFFFF" />
           </svg>
         </div>
+        <span class="text-lg sm:text-xl font-bold tracking-[-0.025em] text-[#263B32]">
+          Scholixia
+        </span>
+      </a>
 
-        <!-- Tagline -->
-        <p
-          id="tagline-text"
-          class="fade-up mt-6 sm:mt-7 text-lg sm:text-2xl font-medium tracking-tight text-[#475569] dark:text-darkgrey-muted max-w-xl"
+      <!-- Right: Clean Coming Soon Emerald Status Pill -->
+      <div
+        class="inline-flex items-center gap-2 rounded-full bg-[#E8F3ED] border border-[#167B50]/20 px-3.5 py-1.5"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-[#167B50] status-dot" aria-hidden="true"></span>
+        <span class="text-xs font-semibold tracking-tight text-[#167B50]">
+          Coming Soon
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- =================================================================== -->
+    <!-- 2. HERO SECTION (TYPOGRAPHY-FIRST, BORDERLESS & SPACIOUS)           -->
+    <!-- =================================================================== -->
+    <section class="pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32">
+      <div class="max-w-4xl mx-auto px-5 sm:px-8 flex flex-col items-center text-center">
+        <!-- 1. Subtle Pill Badge -->
+        <div
+          class="inline-flex items-center gap-2 rounded-full bg-[#E8F3ED] border border-[#167B50]/20 px-4 py-1.5 mb-8"
         >
-          Less admin work. More time for education.
+          <span class="w-1.5 h-1.5 rounded-full bg-[#167B50]" aria-hidden="true"></span>
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-[#167B50]">
+            THE NEXT GENERATION OF SCHOOL MANAGEMENT
+          </span>
+        </div>
+
+        <!-- 2. Bold, Refined Main Headline -->
+        <h1 class="text-3xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#263B32] leading-[1.12] max-w-3xl">
+          One Connected Platform.
+          <span class="block sm:inline text-[#167B50]">A Smarter Way</span> to Manage Schools.
+        </h1>
+
+        <!-- 3. Concise, Calm Supporting Paragraph -->
+        <p class="mt-6 text-base sm:text-lg text-[#64748B] leading-relaxed max-w-[600px]">
+          Bringing administration, educators, students, and parents into one quiet,
+          unified digital environment.
         </p>
 
+        <!-- 4. Architectural Borderless "COMING SOON" Typographic Centerpiece -->
+        <div class="mt-14 sm:mt-16 lg:mt-20 w-full max-w-2xl flex flex-col items-center">
+          <!-- Flanking Razor-Sharp Hairlines + Wide-Tracked Display Typography -->
+          <div class="w-full flex items-center justify-center gap-4 sm:gap-7">
+            <span
+              aria-hidden="true"
+              class="h-px flex-1 max-w-[6.5rem] bg-gradient-to-r from-transparent to-[#263B32]/20"
+            ></span>
+
+            <p
+              class="text-2xl sm:text-4xl md:text-[2.75rem] font-extrabold uppercase tracking-[0.26em] sm:tracking-[0.32em] pl-[0.26em] sm:pl-[0.32em] text-[#263B32] leading-none select-none"
+            >
+              COMING <span class="text-[#167B50]">SOON</span>
+            </p>
+
+            <span
+              aria-hidden="true"
+              class="h-px flex-1 max-w-[6.5rem] bg-gradient-to-l from-transparent to-[#263B32]/20"
+            ></span>
+          </div>
+
+          <!-- Subtle Centered Emerald Accent Rule -->
+          <div
+            aria-hidden="true"
+            class="mt-6 h-[1.5px] w-12 rounded-full bg-[#167B50]/50"
+          ></div>
+
+          <!-- Brand Tagline Lockup -->
+          <p class="mt-6 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#263B32]">
+            LESS EFFORT. <span class="text-[#167B50]">GREATER IMPACT.</span>
+          </p>
+
+          <!-- Supporting Line -->
+          <p class="mt-2.5 text-sm text-[#64748B] max-w-md">
+            Building a smarter, more connected future for education.
+          </p>
+        </div>
       </div>
-    </main>
+    </section>
 
-  </div>
+    <!-- =================================================================== -->
+    <!-- 3. THREE ULTRA-CLEAN TEASER PILLARS                                 -->
+    <!-- =================================================================== -->
+    <section class="py-16 sm:py-24 bg-[#FFFFFF] border-y border-[#263B32]/[0.07]">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <!-- Pillar 1: Effortless Operations -->
+          <article class="rounded-2xl bg-[#FFFFFF] border border-[#263B32]/[0.08] p-7 sm:p-8 transition-colors duration-200 hover:border-[#167B50]/30">
+            <div class="w-10 h-10 rounded-xl bg-[#E8F3ED] text-[#167B50] flex items-center justify-center mb-6">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-[#263B32] tracking-tight">
+              Effortless Operations
+            </h2>
+            <p class="mt-2.5 text-sm text-[#64748B] leading-relaxed">
+              Streamlined daily rhythms that replace repetitive manual work with quiet
+              precision.
+            </p>
+          </article>
 
-  <script>
-    (function () {
-      // Live Character-by-Character Writing Animation
-      const typedTarget = document.getElementById('typed-target');
-      const penNib = document.getElementById('pen-nib');
-      const inkSwoosh = document.getElementById('ink-swoosh');
-      const writingStage = document.getElementById('writing-stage');
+          <!-- Pillar 2: Connected Community -->
+          <article class="rounded-2xl bg-[#FFFFFF] border border-[#263B32]/[0.08] p-7 sm:p-8 transition-colors duration-200 hover:border-[#167B50]/30">
+            <div class="w-10 h-10 rounded-xl bg-[#E8F3ED] text-[#167B50] flex items-center justify-center mb-6">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <circle cx="19" cy="5" r="2" />
+                <circle cx="5" cy="19" r="2" />
+                <line x1="14.2" y1="9.8" x2="17.5" y2="6.5" />
+                <line x1="9.8" y1="14.2" x2="6.5" y2="17.5" />
+              </svg>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-[#263B32] tracking-tight">
+              Connected Community
+            </h2>
+            <p class="mt-2.5 text-sm text-[#64748B] leading-relaxed">
+              A single calm space keeping educators, learners, and families aligned.
+            </p>
+          </article>
 
-      const segments = [
-        { text: 'Coming', isEmerald: false },
-        { text: '\u00A0', isEmerald: false },
-        { text: 'Soon', isEmerald: true }
-      ];
+          <!-- Pillar 3: Clarity by Design -->
+          <article class="rounded-2xl bg-[#FFFFFF] border border-[#263B32]/[0.08] p-7 sm:p-8 transition-colors duration-200 hover:border-[#167B50]/30">
+            <div class="w-10 h-10 rounded-xl bg-[#E8F3ED] text-[#167B50] flex items-center justify-center mb-6">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-[#263B32] tracking-tight">
+              Clarity by Design
+            </h2>
+            <p class="mt-2.5 text-sm text-[#64748B] leading-relaxed">
+              Thoughtful simplicity built around one principle: Minimum Input, Maximum
+              Output.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-      let activeTimers = [];
+    <!-- =================================================================== -->
+    <!-- 4. MINIMALIST MOTTO STRIP                                           -->
+    <!-- =================================================================== -->
+    <section class="py-16 sm:py-20">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 text-center">
+        <p class="text-lg sm:text-xl font-bold tracking-tight text-[#263B32]">
+          Minimum Input. <span class="text-[#167B50]">Maximum Output.</span>
+        </p>
+        <p class="mt-2 text-sm text-[#64748B]">
+          Simplifying School Management. Empowering Better Education.
+        </p>
+      </div>
+    </section>
+  </main>
 
-      function clearTimers() {
-        activeTimers.forEach(function (id) {
-          clearTimeout(id);
-        });
-        activeTimers = [];
-      }
-
-      function playWritingAnimation() {
-        clearTimers();
-        typedTarget.innerHTML = '';
-        inkSwoosh.classList.remove('drawn');
-        penNib.style.opacity = '1';
-        penNib.classList.add('nib-active');
-
-        const chars = [];
-        segments.forEach(function (seg) {
-          for (let i = 0; i < seg.text.length; i++) {
-            chars.push({
-              char: seg.text[i],
-              isEmerald: seg.isEmerald
-            });
-          }
-        });
-
-        let delay = 180;
-
-        chars.forEach(function (item, idx) {
-          const stepDelay = item.char === '\u00A0' ? 95 : 88 + Math.floor(Math.random() * 28);
-          delay += stepDelay;
-
-          const timerId = setTimeout(function () {
-            const span = document.createElement('span');
-            span.textContent = item.char;
-            span.className = 'char-ink opacity-0 translate-y-1';
-            if (item.isEmerald) {
-              span.classList.add('text-[#1B7F56]', 'dark:text-emeraldbrand-bright');
-            }
-            typedTarget.appendChild(span);
-
-            requestAnimationFrame(function () {
-              span.classList.remove('opacity-0', 'translate-y-1');
-              span.classList.add('opacity-100', 'translate-y-0');
-            });
-
-            if (idx === chars.length - 1) {
-              const finishTimer = setTimeout(function () {
-                penNib.classList.remove('nib-active');
-                penNib.style.opacity = '0.35';
-                inkSwoosh.classList.add('drawn');
-              }, 160);
-              activeTimers.push(finishTimer);
-            }
-          }, delay);
-
-          activeTimers.push(timerId);
-        });
-      }
-
-      writingStage.addEventListener('click', playWritingAnimation);
-      writingStage.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          playWritingAnimation();
-        }
-      });
-
-      playWritingAnimation();
-    })();
-  </script>
+  <!-- ===================================================================== -->
+  <!-- 5. MINIMAL COPYRIGHT FOOTER                                           -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-[#263B32]/[0.07] py-8">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B]">
+      <div class="inline-flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#167B50]" aria-hidden="true"></span>
+        <span class="font-semibold text-[#263B32]">Scholixia</span>
+      </div>
+      <p>&copy; 2026 Scholixia. All rights reserved.</p>
+    </div>
+  </footer>
 </body>
 </html>
