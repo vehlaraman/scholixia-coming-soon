@@ -2,7 +2,11 @@
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="theme-color-meta" content="#F5F7F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Scholixia — One Connected Platform. A Smarter Way to Manage Schools.</title>
 
   <!-- Google Fonts: Inter -->
@@ -16,14 +20,21 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Strict Device-Default Theme Initialization (No stale storage override) -->
+  <!-- Strict Device-Default Theme & Mobile Status Bar Sync -->
   <script>
     (function () {
-      const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
-      if (darkMedia.matches) {
-        document.documentElement.classList.add('dark');
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const root = document.documentElement;
+      const themeMeta = document.getElementById('theme-color-meta');
+
+      if (isDark) {
+        root.classList.add('dark');
+        root.style.backgroundColor = '#0F1113';
+        if (themeMeta) themeMeta.setAttribute('content', '#0F1113');
       } else {
-        document.documentElement.classList.remove('dark');
+        root.classList.remove('dark');
+        root.style.backgroundColor = '#F5F7F6';
+        if (themeMeta) themeMeta.setAttribute('content', '#F5F7F6');
       }
     })();
 
@@ -38,15 +49,16 @@
             brand: {
               emerald: '#167B50',
               emeraldDark: '#209C68',
-              forest: '#263B32',
-              bg: '#F5F7F6',
-              darkBg: '#0A110E',
-              darkCard: '#101915',
-              darkBorder: '#1C2B24',
-              darkText: '#F2F6F4',
-              white: '#FFFFFF',
-              secondary: '#64748B',
-              light: '#E8F3ED',
+              lightBg: '#F5F7F6',
+              lightCard: '#FFFFFF',
+              lightBorder: '#E2E8E5',
+              lightText: '#1E2923',
+              lightSecondary: '#64748B',
+              darkBg: '#0F1113',
+              darkCard: '#16181B',
+              darkBorder: '#262A2F',
+              darkText: '#F4F5F6',
+              darkSecondary: '#9CA3AF',
             },
           },
         },
@@ -55,60 +67,42 @@
   </script>
 
   <style>
-    /* Subtle, restrained pulse for the live status indicator */
+    /* Safe-area inset support for notched phones */
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    /* Subtle pulse for the live status indicator square */
     @keyframes gentlePulse {
       0%, 100% {
         opacity: 1;
-        transform: scale(1);
       }
       50% {
-        opacity: 0.4;
-        transform: scale(0.9);
+        opacity: 0.35;
       }
     }
-    .status-dot {
+    .status-indicator {
       animation: gentlePulse 3s ease-in-out infinite;
-    }
-
-    /* Ambient glow adaptive to Light & Dark modes */
-    .ambient-glow {
-      background: radial-gradient(
-        ellipse at 50% 42%,
-        rgba(22, 123, 80, 0.08) 0%,
-        rgba(232, 243, 237, 0.38) 48%,
-        rgba(245, 247, 246, 0) 76%
-      );
-    }
-    .dark .ambient-glow {
-      background: radial-gradient(
-        ellipse at 50% 40%,
-        rgba(32, 156, 104, 0.16) 0%,
-        rgba(16, 25, 21, 0.42) 48%,
-        rgba(10, 17, 14, 0) 76%
-      );
     }
   </style>
 </head>
 
-<body class="min-h-screen bg-[#F5F7F6] dark:bg-[#0A110E] text-[#263B32] dark:text-[#F2F6F4] font-sans antialiased selection:bg-[#167B50]/15 dark:selection:bg-[#209C68]/25 selection:text-[#167B50] dark:selection:text-[#209C68] overflow-x-hidden flex flex-col transition-colors duration-300">
-  <!-- Soft, Wide Ambient Emerald Radial Glow -->
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-    <div
-      class="ambient-glow absolute top-10 sm:top-12 left-1/2 -translate-x-1/2 w-[42rem] sm:w-[72rem] h-[28rem] sm:h-[42rem] rounded-full blur-3xl transition-opacity duration-300"
-    ></div>
-  </div>
-
+<body class="min-h-screen bg-[#F5F7F6] dark:bg-[#0F1113] text-[#1E2923] dark:text-[#F4F5F6] font-sans antialiased selection:bg-[#167B50]/15 dark:selection:bg-[#209C68]/25 selection:text-[#167B50] dark:selection:text-[#209C68] overflow-x-hidden flex flex-col">
   <!-- ===================================================================== -->
-  <!-- 1. MINIMAL STICKY HEADER                                              -->
+  <!-- 1. SOLID STICKY HEADER (BRAND MARK + RECTANGULAR THEME TOGGLE)        -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 w-full bg-[#F5F7F6]/85 dark:bg-[#0A110E]/85 backdrop-blur-md border-b border-[#263B32]/[0.06] dark:border-[#1C2B24] transition-colors duration-300">
-    <div class="max-w-5xl mx-auto px-4 sm:px-8 h-16 sm:h-[4.5rem] flex items-center justify-between gap-3">
-      <!-- Left: Custom Geometric Scholixia Logo Mark + Wordmark -->
-      <a href="#" class="inline-flex items-center gap-2.5 sm:gap-3 group focus:outline-none">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#167B50] dark:bg-[#209C68] flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.02]">
+  <header class="sticky top-0 z-40 safe-top bg-[#F5F7F6] dark:bg-[#0F1113] border-b border-[#E2E8E5] dark:border-[#262A2F]">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-[4.5rem] flex items-center justify-between">
+      <!-- Left: Scholixia Geometric Emblem + Wordmark -->
+      <a
+        href="#"
+        class="inline-flex items-center gap-2.5 sm:gap-3 group focus:outline-none"
+        aria-label="Scholixia Home"
+      >
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#167B50] dark:bg-[#209C68] flex items-center justify-center shrink-0">
           <svg
-            width="19"
-            height="19"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -131,20 +125,19 @@
             <circle cx="12" cy="9.25" r="1.35" fill="#FFFFFF" />
           </svg>
         </div>
-        <span class="text-base sm:text-xl font-bold tracking-[-0.025em] text-[#263B32] dark:text-[#F2F6F4]">
+        <span class="text-base sm:text-xl font-bold tracking-[-0.025em] text-[#1E2923] dark:text-[#F4F5F6]">
           Scholixia
         </span>
       </a>
 
-      <!-- Right: Manual Theme Toggle + Coming Soon Status Pill -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Manual Theme Toggle Button -->
+      <!-- Right: Rectangular Theme Toggle Button (1px Solid Border, No Capsule) -->
+      <div class="flex items-center">
         <button
           id="theme-toggle"
           type="button"
           aria-label="Toggle color theme"
           title="Switch theme"
-          class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-[#FFFFFF] dark:bg-[#101915] border border-[#263B32]/[0.1] dark:border-[#1C2B24] text-[#263B32] dark:text-[#F2F6F4] hover:border-[#167B50]/40 dark:hover:border-[#209C68]/50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#167B50]/30 dark:focus:ring-[#209C68]/30"
+          class="w-9 h-9 rounded-md inline-flex items-center justify-center bg-[#FFFFFF] dark:bg-[#16181B] border border-[#E2E8E5] dark:border-[#262A2F] text-[#1E2923] dark:text-[#F4F5F6] hover:border-[#167B50] dark:hover:border-[#209C68] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#167B50]/30 dark:focus:ring-[#209C68]/30"
         >
           <!-- Sun icon shown in dark mode -->
           <svg
@@ -183,82 +176,79 @@
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
           </svg>
         </button>
-
-        <!-- Clean Coming Soon Emerald Status Pill -->
-        <div
-          class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#E8F3ED] dark:bg-[#101915] border border-[#167B50]/20 dark:border-[#209C68]/30 px-3 sm:px-3.5 py-1.5"
-        >
-          <span class="w-1.5 h-1.5 rounded-full bg-[#167B50] dark:bg-[#209C68] status-dot" aria-hidden="true"></span>
-          <span class="text-[11px] sm:text-xs font-semibold tracking-tight text-[#167B50] dark:text-[#209C68]">
-            Coming Soon
-          </span>
-        </div>
       </div>
     </div>
   </header>
 
   <main class="flex-1">
     <!-- =================================================================== -->
-    <!-- 2. HERO SECTION (TYPOGRAPHY-FIRST, BORDERLESS & SPACIOUS)           -->
+    <!-- 2. HERO SECTION (TYPOGRAPHY-FIRST, UNBOXED EYEBROW, SOLID CANVAS)   -->
     <!-- =================================================================== -->
-    <section class="pt-12 pb-16 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32">
+    <section class="pt-14 pb-16 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32">
       <div class="max-w-4xl mx-auto px-5 sm:px-8 flex flex-col items-center text-center">
-        <!-- 1. Subtle Pill Badge -->
-        <div
-          class="inline-flex items-center gap-2 rounded-full bg-[#E8F3ED] dark:bg-[#101915] border border-[#167B50]/20 dark:border-[#209C68]/30 px-3.5 sm:px-4 py-1.5 mb-6 sm:mb-8"
-        >
-          <span class="w-1.5 h-1.5 rounded-full bg-[#167B50] dark:bg-[#209C68] shrink-0" aria-hidden="true"></span>
-          <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#167B50] dark:text-[#209C68]">
+        <!-- 1. Unboxed Architectural Eyebrow Label -->
+        <div class="inline-flex items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+          <span
+            aria-hidden="true"
+            class="hidden xs:inline-block sm:inline-block w-5 sm:w-8 h-px bg-[#167B50]/45 dark:bg-[#209C68]/55"
+          ></span>
+          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[#167B50] dark:text-[#209C68]">
             THE NEXT GENERATION OF SCHOOL MANAGEMENT
-          </span>
+          </p>
+          <span
+            aria-hidden="true"
+            class="hidden xs:inline-block sm:inline-block w-5 sm:w-8 h-px bg-[#167B50]/45 dark:bg-[#209C68]/55"
+          ></span>
         </div>
 
         <!-- 2. Bold, Refined Main Headline -->
-        <h1 class="text-[1.875rem] sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#263B32] dark:text-[#F2F6F4] leading-[1.15] sm:leading-[1.12] max-w-3xl">
+        <h1 class="text-[1.875rem] sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#1E2923] dark:text-[#F4F5F6] leading-[1.15] sm:leading-[1.12] max-w-3xl">
           One Connected Platform.
-          <span class="block sm:inline text-[#167B50] dark:text-[#209C68]">A Smarter Way</span> to Manage Schools.
+          <span class="block text-[#167B50] dark:text-[#209C68] mt-1 sm:mt-1.5">
+            A Smarter Way to Manage Schools.
+          </span>
         </h1>
 
-        <!-- 3. Concise, Calm Supporting Paragraph -->
-        <p class="mt-5 sm:mt-6 text-[0.9375rem] sm:text-lg text-[#64748B] dark:text-[#94A89E] leading-relaxed max-w-[600px]">
+        <!-- 3. Concise Supporting Paragraph -->
+        <p class="mt-5 sm:mt-6 text-[0.9375rem] sm:text-lg text-[#64748B] dark:text-[#9CA3AF] leading-relaxed max-w-[600px]">
           Bringing administration, educators, students, and parents into one quiet,
           unified digital environment.
         </p>
 
-        <!-- 4. Architectural Borderless "COMING SOON" Typographic Centerpiece -->
+        <!-- 4. Architectural "COMING SOON" Typographic Centerpiece -->
         <div class="mt-12 sm:mt-16 lg:mt-20 w-full max-w-2xl flex flex-col items-center">
-          <!-- Flanking Razor-Sharp Hairlines + Wide-Tracked Display Typography -->
-          <div class="w-full flex items-center justify-center gap-3 sm:gap-7">
+          <!-- Flanking Solid Hairlines + Wide-Tracked Display Typography -->
+          <div class="w-full flex items-center justify-center gap-3.5 sm:gap-7">
             <span
               aria-hidden="true"
-              class="h-px flex-1 max-w-[3.25rem] sm:max-w-[6.5rem] bg-gradient-to-r from-transparent to-[#263B32]/20 dark:to-[#209C68]/35"
+              class="h-px flex-1 max-w-[3.25rem] sm:max-w-[6.5rem] bg-[#E2E8E5] dark:bg-[#262A2F]"
             ></span>
 
             <p
-              class="text-[1.35rem] sm:text-4xl md:text-[2.75rem] font-extrabold uppercase tracking-[0.2em] sm:tracking-[0.32em] pl-[0.2em] sm:pl-[0.32em] text-[#263B32] dark:text-[#F2F6F4] leading-none select-none whitespace-nowrap"
+              class="text-[1.35rem] sm:text-4xl md:text-[2.75rem] font-extrabold uppercase tracking-[0.2em] sm:tracking-[0.32em] pl-[0.2em] sm:pl-[0.32em] text-[#1E2923] dark:text-[#F4F5F6] leading-none select-none whitespace-nowrap"
             >
               COMING <span class="text-[#167B50] dark:text-[#209C68]">SOON</span>
             </p>
 
             <span
               aria-hidden="true"
-              class="h-px flex-1 max-w-[3.25rem] sm:max-w-[6.5rem] bg-gradient-to-l from-transparent to-[#263B32]/20 dark:to-[#209C68]/35"
+              class="h-px flex-1 max-w-[3.25rem] sm:max-w-[6.5rem] bg-[#E2E8E5] dark:bg-[#262A2F]"
             ></span>
           </div>
 
-          <!-- Subtle Centered Emerald Accent Rule -->
+          <!-- Solid Centered Emerald Accent Rule -->
           <div
             aria-hidden="true"
-            class="mt-5 sm:mt-6 h-[1.5px] w-12 rounded-full bg-[#167B50]/50 dark:bg-[#209C68]/60"
+            class="mt-5 sm:mt-6 h-[2px] w-12 bg-[#167B50] dark:bg-[#209C68]"
           ></div>
 
           <!-- Brand Tagline Lockup -->
-          <p class="mt-5 sm:mt-6 text-[11px] sm:text-sm font-bold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#263B32] dark:text-[#F2F6F4]">
+          <p class="mt-5 sm:mt-6 text-[11px] sm:text-sm font-bold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#1E2923] dark:text-[#F4F5F6]">
             LESS EFFORT. <span class="text-[#167B50] dark:text-[#209C68]">GREATER IMPACT.</span>
           </p>
 
           <!-- Supporting Line -->
-          <p class="mt-2.5 text-xs sm:text-sm text-[#64748B] dark:text-[#94A89E] max-w-md">
+          <p class="mt-2.5 text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] max-w-md">
             Building a smarter, more connected future for education.
           </p>
         </div>
@@ -266,58 +256,73 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 3. THREE ULTRA-CLEAN TEASER PILLARS                                 -->
+    <!-- 3. THREE INDEXED TEASER CARDS (CRISP 1PX SOLID BORDERS)             -->
     <!-- =================================================================== -->
-    <section class="py-12 sm:py-24 bg-[#FFFFFF] dark:bg-[#0D1612] border-y border-[#263B32]/[0.07] dark:border-[#1C2B24] transition-colors duration-300">
+    <section class="py-12 sm:py-24 bg-[#FFFFFF] dark:bg-[#16181B] border-y border-[#E2E8E5] dark:border-[#262A2F]">
       <div class="max-w-5xl mx-auto px-5 sm:px-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8">
-          <!-- Pillar 1: Effortless Operations -->
-          <article class="rounded-2xl bg-[#FFFFFF] dark:bg-[#101915] border border-[#263B32]/[0.08] dark:border-[#1C2B24] p-6 sm:p-8 transition-colors duration-200 hover:border-[#167B50]/30 dark:hover:border-[#209C68]/40">
-            <div class="w-10 h-10 rounded-xl bg-[#E8F3ED] dark:bg-[#162720] text-[#167B50] dark:text-[#209C68] flex items-center justify-center mb-5 sm:mb-6">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-              </svg>
+          <!-- Pillar 01: Effortless Operations -->
+          <article class="rounded-lg bg-[#F5F7F6] dark:bg-[#0F1113] border border-[#E2E8E5] dark:border-[#262A2F] p-6 sm:p-8 transition-colors duration-200 hover:border-[#167B50] dark:hover:border-[#209C68]">
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-xs font-mono font-semibold tracking-wider text-[#167B50] dark:text-[#209C68]">
+                01
+              </span>
+              <div class="w-9 h-9 rounded-md bg-[#FFFFFF] dark:bg-[#16181B] border border-[#E2E8E5] dark:border-[#262A2F] text-[#167B50] dark:text-[#209C68] flex items-center justify-center">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              </div>
             </div>
-            <h2 class="text-base sm:text-lg font-bold text-[#263B32] dark:text-[#F2F6F4] tracking-tight">
+            <h2 class="text-base sm:text-lg font-bold text-[#1E2923] dark:text-[#F4F5F6] tracking-tight">
               Effortless Operations
             </h2>
-            <p class="mt-2 sm:mt-2.5 text-sm text-[#64748B] dark:text-[#94A89E] leading-relaxed">
+            <p class="mt-2 sm:mt-2.5 text-sm text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
               Streamlined daily rhythms that replace repetitive manual work with quiet
               precision.
             </p>
           </article>
 
-          <!-- Pillar 2: Connected Community -->
-          <article class="rounded-2xl bg-[#FFFFFF] dark:bg-[#101915] border border-[#263B32]/[0.08] dark:border-[#1C2B24] p-6 sm:p-8 transition-colors duration-200 hover:border-[#167B50]/30 dark:hover:border-[#209C68]/40">
-            <div class="w-10 h-10 rounded-xl bg-[#E8F3ED] dark:bg-[#162720] text-[#167B50] dark:text-[#209C68] flex items-center justify-center mb-5 sm:mb-6">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3" />
-                <circle cx="19" cy="5" r="2" />
-                <circle cx="5" cy="19" r="2" />
-                <line x1="14.2" y1="9.8" x2="17.5" y2="6.5" />
-                <line x1="9.8" y1="14.2" x2="6.5" y2="17.5" />
-              </svg>
+          <!-- Pillar 02: Connected Community -->
+          <article class="rounded-lg bg-[#F5F7F6] dark:bg-[#0F1113] border border-[#E2E8E5] dark:border-[#262A2F] p-6 sm:p-8 transition-colors duration-200 hover:border-[#167B50] dark:hover:border-[#209C68]">
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-xs font-mono font-semibold tracking-wider text-[#167B50] dark:text-[#209C68]">
+                02
+              </span>
+              <div class="w-9 h-9 rounded-md bg-[#FFFFFF] dark:bg-[#16181B] border border-[#E2E8E5] dark:border-[#262A2F] text-[#167B50] dark:text-[#209C68] flex items-center justify-center">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <circle cx="19" cy="5" r="2" />
+                  <circle cx="5" cy="19" r="2" />
+                  <line x1="14.2" y1="9.8" x2="17.5" y2="6.5" />
+                  <line x1="9.8" y1="14.2" x2="6.5" y2="17.5" />
+                </svg>
+              </div>
             </div>
-            <h2 class="text-base sm:text-lg font-bold text-[#263B32] dark:text-[#F2F6F4] tracking-tight">
+            <h2 class="text-base sm:text-lg font-bold text-[#1E2923] dark:text-[#F4F5F6] tracking-tight">
               Connected Community
             </h2>
-            <p class="mt-2 sm:mt-2.5 text-sm text-[#64748B] dark:text-[#94A89E] leading-relaxed">
+            <p class="mt-2 sm:mt-2.5 text-sm text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
               A single calm space keeping educators, learners, and families aligned.
             </p>
           </article>
 
-          <!-- Pillar 3: Clarity by Design -->
-          <article class="rounded-2xl bg-[#FFFFFF] dark:bg-[#101915] border border-[#263B32]/[0.08] dark:border-[#1C2B24] p-6 sm:p-8 transition-colors duration-200 hover:border-[#167B50]/30 dark:hover:border-[#209C68]/40">
-            <div class="w-10 h-10 rounded-xl bg-[#E8F3ED] dark:bg-[#162720] text-[#167B50] dark:text-[#209C68] flex items-center justify-center mb-5 sm:mb-6">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="3" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
+          <!-- Pillar 03: Clarity by Design -->
+          <article class="rounded-lg bg-[#F5F7F6] dark:bg-[#0F1113] border border-[#E2E8E5] dark:border-[#262A2F] p-6 sm:p-8 transition-colors duration-200 hover:border-[#167B50] dark:hover:border-[#209C68]">
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-xs font-mono font-semibold tracking-wider text-[#167B50] dark:text-[#209C68]">
+                03
+              </span>
+              <div class="w-9 h-9 rounded-md bg-[#FFFFFF] dark:bg-[#16181B] border border-[#E2E8E5] dark:border-[#262A2F] text-[#167B50] dark:text-[#209C68] flex items-center justify-center">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </div>
             </div>
-            <h2 class="text-base sm:text-lg font-bold text-[#263B32] dark:text-[#F2F6F4] tracking-tight">
+            <h2 class="text-base sm:text-lg font-bold text-[#1E2923] dark:text-[#F4F5F6] tracking-tight">
               Clarity by Design
             </h2>
-            <p class="mt-2 sm:mt-2.5 text-sm text-[#64748B] dark:text-[#94A89E] leading-relaxed">
+            <p class="mt-2 sm:mt-2.5 text-sm text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
               Thoughtful simplicity built around one principle: Minimum Input, Maximum
               Output.
             </p>
@@ -327,14 +332,14 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 4. MINIMALIST MOTTO STRIP                                           -->
+    <!-- 4. MINIMALIST PHILOSOPHY STRIP                                      -->
     <!-- =================================================================== -->
     <section class="py-12 sm:py-20">
       <div class="max-w-3xl mx-auto px-5 sm:px-8 text-center">
-        <p class="text-base sm:text-xl font-bold tracking-tight text-[#263B32] dark:text-[#F2F6F4]">
+        <p class="text-base sm:text-xl font-bold tracking-tight text-[#1E2923] dark:text-[#F4F5F6]">
           Minimum Input. <span class="text-[#167B50] dark:text-[#209C68]">Maximum Output.</span>
         </p>
-        <p class="mt-2 text-xs sm:text-sm text-[#64748B] dark:text-[#94A89E]">
+        <p class="mt-2 text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF]">
           Simplifying School Management. Empowering Better Education.
         </p>
       </div>
@@ -344,26 +349,33 @@
   <!-- ===================================================================== -->
   <!-- 5. MINIMAL COPYRIGHT FOOTER                                           -->
   <!-- ===================================================================== -->
-  <footer class="border-t border-[#263B32]/[0.07] dark:border-[#1C2B24] py-7 sm:py-8 transition-colors duration-300">
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 text-xs text-[#64748B] dark:text-[#94A89E]">
+  <footer class="border-t border-[#E2E8E5] dark:border-[#262A2F] py-7 sm:py-8">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 text-xs text-[#64748B] dark:text-[#9CA3AF]">
       <div class="inline-flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-[#167B50] dark:bg-[#209C68]" aria-hidden="true"></span>
-        <span class="font-semibold text-[#263B32] dark:text-[#F2F6F4]">Scholixia</span>
+        <span class="w-2 h-2 bg-[#167B50] dark:bg-[#209C68]" aria-hidden="true"></span>
+        <span class="font-semibold text-[#1E2923] dark:text-[#F4F5F6]">Scholixia</span>
       </div>
       <p>&copy; 2026 Scholixia. All rights reserved.</p>
     </div>
   </footer>
 
-  <!-- Device Theme Sync & Manual Toggle Script -->
+  <!-- Device Theme Sync, Status Bar Sync & Manual Toggle Script -->
   <script>
     (function () {
       const root = document.documentElement;
       const toggleBtn = document.getElementById('theme-toggle');
+      const themeMeta = document.getElementById('theme-color-meta');
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-      // Apply dark or light mode to root element
       function applyTheme(isDark) {
         root.classList.toggle('dark', isDark);
+        const bgHex = isDark ? '#0F1113' : '#F5F7F6';
+        root.style.backgroundColor = bgHex;
+
+        if (themeMeta) {
+          themeMeta.setAttribute('content', bgHex);
+        }
+
         if (toggleBtn) {
           toggleBtn.setAttribute(
             'aria-label',
@@ -372,10 +384,10 @@
         }
       }
 
-      // Always initialize strictly from current device theme (never stale localStorage)
+      // Initialize strictly from device preference
       applyTheme(mediaQuery.matches);
 
-      // Update immediately in real time whenever the device/OS theme changes
+      // Update live when OS/device theme changes
       const handleSystemChange = (event) => {
         applyTheme(event.matches);
       };
@@ -386,7 +398,7 @@
         mediaQuery.addListener(handleSystemChange);
       }
 
-      // Allow manual toggle during the active session without persisting stale overrides
+      // Manual session toggle
       if (toggleBtn) {
         toggleBtn.addEventListener('click', () => {
           const isCurrentlyDark = root.classList.contains('dark');
