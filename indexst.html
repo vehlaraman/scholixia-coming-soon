@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholixia — Student Portal Prototype</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Inter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            scholixia: {
+              primary: '#167B50',
+              dark: '#116340',
+              soft: '#E8F5EE',
+              mint: '#EBF7F0',
+              bg: '#F5F7F6',
+              forest: '#263B32',
+              muted: '#5C6F66'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #E9ECEA;
+      color: #263B32;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Realistic iPhone Frame for Mobile Preview */
+    .iphone-frame {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background-color: #F5F7F6;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      margin: 0 auto;
+    }
+
+    .iphone-screen {
+      width: 100%;
+      height: 100%;
+      background-color: #F5F7F6;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Tactile Scholixia Card Surface */
+    .sx-card {
+      background: #FFFFFF;
+      border: 1px solid #EAEEF0;
+      border-radius: 20px;
+      box-shadow: 0 1px 2px rgba(38, 59, 50, 0.025);
+    }
+
+    /* Desktop Shell Window */
+    .desktop-shell {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: #F5F7F6;
+      overflow: hidden;
+      display: flex;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Workspace Stage -->
+  <div id="stage-root" class="flex-1 flex flex-col overflow-x-hidden">
+    <!-- Rendered dynamically -->
+  </div>
+
+  <script>
+    // =========================================================================
+    // SCHOLIXIA STUDENT PORTAL — STATE & MOCK DATA
+    // =========================================================================
+    const state = {
+      viewport: 'mobile',          // 'mobile' | 'desktop'
+      activeRoute: 'dashboard',    // 'dashboard' | 'fees' | 'timetable' | 'attendance' | 'homework' | 'academics' | 'notices' | 'others' | 'profile' | 'events' | 'transport'
+      routeHistory: [],
+      selectedStudentIndex: 0,     // 0 = Aarav Verma, 1 = Ananya Verma
+      commTab: 'announcements',    // 'announcements' | 'notices'
+      timetableMode: 'daily',      // 'daily' | 'weekly'
+      noticeFilter: 'all',         // 'all' | 'unread' | 'Academic' | 'Examination' | 'Holiday'
+      showNotifSheet: false,
+      activeModalHtml: null,
+      toastMessage: null,
+      showSwipeHint: false,
+      selectedPaymentMethod: 'upi',
+      unreadNotifCount: 2,
+      selectedCalendarDay: 11,
+      selectedAttMonthIndex: 0,    // 0 = Dec 2026, 1 = Nov 2026, 2 = Oct 2026
+      busSpeed: 34,
+      quickActionCatalog: [
+        { id: 'qa-att', label: 'Attendance', sub: '94.2% Term', subHighlight: true, icon: 'calendar-check', route: 'attendance', enabled: true },
+        { id: 'qa-hw', label: 'Homework', sub: '3 Assigned', subHighlight: false, icon: 'book-open-check', route: 'homework', enabled: true },
+        { id: 'qa-fee', label: 'Fees', sub: '₹14,500 Due', subHighlight: true, icon: 'credit-card', route: 'fees', enabled: true },
+        { id: 'qa-bus', label: 'Transport', sub: 'Route #14 · Live', subHighlight: true, icon: 'bus', route: 'transport', enabled: true },
+        { id: 'qa-ev', label: 'Events & Gallery', sub: 'Photos & Links', subHighlight: false, icon: 'image', route: 'events', enabled: true },
+        { id: 'qa-acad', label: 'Academics', sub: 'Grade A1 (89.7%)', subHighlight: true, icon: 'award', route: 'academics', enabled: true },
+        { id: 'qa-not', label: 'Notices', sub: '2 Unread Circulars', subHighlight: false, icon: 'megaphone', route: 'notices', enabled: false },
+        { id: 'qa-tt', label: 'Timetable', sub: '6 Periods Today', subHighlight: false, icon: 'clock', route: 'timetable', enabled: false },
+        { id: 'qa-prof', label: 'Profile', sub: 'ID & Guardian', subHighlight: false, icon: 'user-check', route: 'profile', enabled: false }
+      ],
+      students: [
+        {
+          initials: 'AV',
+          name: 'Aarav Verma',
+          firstName: 'Aarav',
+          studentId: 'STU-2026-0418',
+          admissionNo: 'DPHS-2021-1184',
+          classSection: 'Grade 6 · Section B',
+          rollNo: '14',
+          dob: '14 August 2014',
+          bloodGroup: 'B+',
+          attendancePct: '94.2% Term',
+          gradeSummary: 'Grade A1 (89.7%)',
+          feeDue: true,
+          feeAmount: '₹14,500',
+          feeTitle: 'Term 2 Tuition & Lab Fee',
+          feeInvoice: 'Invoice #INV-2026-409',
+          feeDueDate: 'Due by 30 Dec 2026',
+          feeHistory: [
+            { title: 'Term 1 Tuition Fee', meta: 'Paid on 14 Jul 2026 · #SX-2026-8841', amount: '₹14,500' }
+          ],
+          schoolName: 'Delhi Public Heritage School',
+          schoolCode: 'CBSE Affiliation #530842',
+          academicYear: '2026–27',
+          currentDate: 'Friday, 11 Dec 2026',
+          guardianName: 'Rajesh Verma',
+          guardianRelation: 'Father',
+          guardianPhone: '+91 98114 50291',
+          guardianEmail: 'rajesh.verma@email.com',
+          emergencyContact: 'Priya Verma (Mother) · +91 98114 50292'
+        },
+        {
+          initials: 'AN',
+          name: 'Ananya Verma',
+          firstName: 'Ananya',
+          studentId: 'STU-2026-0308',
+          admissionNo: 'DPHS-2023-0892',
+          classSection: 'Grade 3 · Section A',
+          rollNo: '08',
+          dob: '22 March 2017',
+          bloodGroup: 'B+',
+          attendancePct: '96.7% Term',
+          gradeSummary: 'Grade A1 (93.4%)',
+          feeDue: false,
+          feeAmount: '₹12,800',
+          feeTitle: 'Term 2 Tuition & Activity Fee',
+          feeInvoice: 'Invoice #INV-2026-412',
+          feeDueDate: 'Paid on 18 Nov 2026',
+          feeHistory: [
+            { title: 'Term 2 Tuition & Activity Fee', meta: 'Paid on 18 Nov 2026 · #SX-2026-9104', amount: '₹12,800' },
+            { title: 'Term 1 Tuition Fee', meta: 'Paid on 14 Jul 2026 · #SX-2026-8842', amount: '₹12,800' }
+          ],
+          schoolName: 'Delhi Public Heritage School',
+          currentDate: 'Friday, 11 Dec 2026',
+          guardianName: 'Rajesh Verma',
+          guardianRelation: 'Father',
+          guardianPhone: '+91 98114 50291',
+          guardianEmail: 'rajesh.verma@email.com',
+          emergencyContact: 'Priya Verma (Mother) · +91 98114 50292'
+        }
+      ],
+      notifications: [
+        { id: 1, title: 'Morning Campus Check-in', body: 'Aarav Verma arrived at school at 07:58 AM.', time: 'Today · 07:59 AM', unread: true },
+        { id: 2, title: 'Unit Test II Date Sheet Published', body: 'Science UT-II scheduled for Friday, 18 Dec 2026.', time: 'Yesterday', unread: true }
+      ],
+      timetableToday: [
+        { period: 'Period 1', subject: 'General Science', teacher: 'Mrs. P. Menon', room: 'Room 204', time: '08:15 – 09:00', status: 'completed', note: '' },
+        { period: 'Period 2', subject: 'Mathematics', teacher: 'Mrs. R. Sharma', room: 'Room 204', time: '09:05 – 09:50', status: 'current', note: 'Chapter 7: Algebra Review' },
+        { period: 'Period 3', subject: 'English Literature', teacher: 'Mr. V. Das (Substitute)', room: 'Room 204', time: '10:10 – 10:55', status: 'substitute', note: 'Covering for Ms. K. Nair' },
+        { period: 'Period 4', subject: 'Hindi', teacher: 'Mrs. S. Tiwari', room: 'Room 204', time: '11:00 – 11:45', status: 'upcoming', note: '' },
+        { period: 'Period 5', subject: 'Computer Lab', teacher: 'Mr. A. Gupta', room: 'Lab 2', time: '12:15 – 01:00', status: 'rescheduled', note: 'Moved from 01:05 PM slot' },
+        { period: 'Period 6', subject: 'Library & Reading', teacher: 'Ms. N. Bose', room: 'Library', time: '01:05 – 01:50', status: 'cancelled', note: 'Cancelled due to Inter-House Assembly' }
+      ],
+      weeklyTimetable: [
+        { day: 'Mon', slots: ['Math', 'Science', 'English', 'Social Sc.', 'Hindi'] },
+        { day: 'Tue', slots: ['Science', 'Math', 'Hindi', 'English', 'Art'] },
+        { day: 'Wed', slots: ['English', 'Math', 'Science', 'Computer', 'Sports'] },
+        { day: 'Thu', slots: ['Social Sc.', 'Science', 'Math', 'Hindi', 'Music'] },
+        { day: 'Fri', slots: ['Science', 'Math', 'English (Sub)', 'Hindi', 'Comp Lab'] }
+      ],
+      attendance: {
+        overallPct: '94.2%',
+        presentDays: 114,
+        absentDays: 5,
+        leaveDays: 2,
+        monthlySummary: [
+          { month: 'December 2026 (To Date)', present: 9, absent: 0, leave: 0, pct: '100%' },
+          { month: 'November 2026', present: 21, absent: 1, leave: 1, pct: '91.3%' },
+          { month: 'October 2026', present: 20, absent: 1, leave: 0, pct: '95.2%' }
+        ],
+        recentLogs: [
+          { date: 'Fri, 11 Dec 2026', detail: 'Checked in at 07:58 AM', status: 'Present' },
+          { date: 'Thu, 10 Dec 2026', detail: 'Checked in at 08:01 AM', status: 'Present' },
+          { date: 'Wed, 09 Dec 2026', detail: 'Checked in at 07:55 AM', status: 'Present' },
+          { date: 'Fri, 04 Dec 2026', detail: 'Approved Medical Leave', status: 'Leave' }
+        ]
+      },
+      homework: [
+        {
+          id: 1,
+          subject: 'Mathematics',
+          title: 'Exercise 7.3 — Questions 1 to 10 in notebook',
+          desc: 'Solve Questions 1 to 10 neatly in your algebra notebook with verification steps.',
+          teacher: 'Mrs. R. Sharma',
+          assignedDate: '10 Dec 2026',
+          dueDate: 'Due Tomorrow',
+          attachment: 'Algebra_Ex7_3_Guide.pdf (420 KB)',
+          material: 'Chapter 7 Reference Notes'
+        },
+        {
+          id: 2,
+          subject: 'English Literature',
+          title: 'Read Chapter 5 & write character summary',
+          desc: 'Write a 150-word character summary highlighting key turning points.',
+          teacher: 'Ms. K. Nair',
+          assignedDate: '09 Dec 2026',
+          dueDate: 'Due Thu, 17 Dec',
+          attachment: 'Essay_Format_Template.docx (145 KB)',
+          material: 'Literature Reader Guide'
+        },
+        {
+          id: 3,
+          subject: 'General Science',
+          title: 'Labelled diagram of human respiratory system',
+          desc: 'Draw and label alveoli, trachea, bronchi, and diaphragm on an A4 sheet.',
+          teacher: 'Mrs. P. Menon',
+          assignedDate: '08 Dec 2026',
+          dueDate: 'Due Fri, 18 Dec',
+          attachment: 'Biology_Lab_Rubric.pdf (310 KB)',
+          material: 'NCERT Science Ch. 10 Slides'
+        }
+      ],
+      eventsGallery: [
+        {
+          id: 201,
+          tag: 'UPCOMING EVENT',
+          title: 'Annual Inter-House Science Exhibition',
+          shortTitle: 'Annual Inter-House Science Exh...',
+          meta: 'Main Auditorium · Student Projects · 18 Dec 2026',
+          description: 'Students from Grades 5 to 9 will showcase working robotics, renewable energy models, and environmental science exhibits. Parents are invited between 10:00 AM and 1:00 PM.',
+          driveLink: 'https://photos.scholixia.edu/science-expo-2026',
+          photos: [
+            { caption: 'Robotics Booth Setup', tone: 'bg-[#E8F5EE]' },
+            { caption: 'Solar Microgrid Model', tone: 'bg-[#DDF1E6]' },
+            { caption: 'Auditorium Schedule', tone: 'bg-[#F0F7F3]' }
+          ]
+        },
+        {
+          id: 202,
+          tag: 'CELEBRATION',
+          title: "Founder's Day Commemoration",
+          shortTitle: "Founder's Day Commemoration ...",
+          meta: '18 Photos · 2 Videos · 18 Nov 2026',
+          description: "Highlights from the 25th Founder's Day ceremony featuring orchestra performances, student felicity awards, and keynote address.",
+          driveLink: 'https://photos.scholixia.edu/founders-day-2026',
+          photos: [
+            { caption: 'School Orchestra Opening', tone: 'bg-[#E8F5EE]' },
+            { caption: 'Merit Award Ceremony', tone: 'bg-[#DDF1E6]' },
+            { caption: 'Group Stage Finale', tone: 'bg-[#F0F7F3]' }
+          ]
+        },
+        {
+          id: 203,
+          tag: 'GALLERY',
+          title: "Children's Day Cultural Assembly",
+          shortTitle: "Children's Day Cultural Assembly",
+          meta: '24 Photos · 14 Nov 2026',
+          description: 'Special cultural assembly curated by the faculty for students, followed by classroom talent showcases and games.',
+          driveLink: 'https://photos.scholixia.edu/childrens-day-2026',
+          photos: [
+            { caption: 'Faculty Folk Dance', tone: 'bg-[#E8F5EE]' },
+            { caption: 'Grade 6 Skit Performance', tone: 'bg-[#DDF1E6]' },
+            { caption: 'Class 6-B Group Photo', tone: 'bg-[#F0F7F3]' }
+          ]
+        },
+        {
+          id: 204,
+          tag: 'SPORTS EVENT',
+          title: 'Inter-House Sports & Athletics Meet',
+          shortTitle: 'Inter-House Sports & Athletics ...',
+          meta: '42 Photos · 2 Videos · 02 Nov 2026',
+          description: 'Track and field finals, relay races, and march-past highlights across Emerald, Sapphire, Ruby, and Topaz houses.',
+          driveLink: 'https://photos.scholixia.edu/sports-meet-2026',
+          photos: [
+            { caption: 'Emerald House March-Past', tone: 'bg-[#E8F5EE]' },
+            { caption: '100m Sprint Final', tone: 'bg-[#DDF1E6]' },
+            { caption: 'Medal Podium Finish', tone: 'bg-[#F0F7F3]' }
+          ]
+        }
+      ],
+      academics: {
+        upcomingExams: [
+          { name: 'Unit Test II — General Science', date: '18 Dec 2026', time: '09:00 AM – 10:30 AM', syllabus: 'Chapters 8, 9 & 10', room: 'Room 204' },
+          { name: 'Unit Test II — Mathematics', date: '21 Dec 2026', time: '09:00 AM – 10:30 AM', syllabus: 'Fractions, Decimals & Algebra', room: 'Room 204' },
+          { name: 'Unit Test II — English', date: '23 Dec 2026', time: '09:00 AM – 10:30 AM', syllabus: 'Prose Ch. 4–6 & Grammar', room: 'Room 204' }
+        ],
+        subjects: [
+          { name: 'Mathematics', marks: 92, total: 100, grade: 'A1', remark: 'Strong analytical problem-solving.' },
+          { name: 'General Science', marks: 90, total: 100, grade: 'A1', remark: 'Active participation in lab work.' },
+          { name: 'English Literature', marks: 88, total: 100, grade: 'A2', remark: 'Clear comprehension and vocabulary.' },
+          { name: 'Social Science', marks: 89, total: 100, grade: 'A2', remark: 'Consistent project presentation.' }
+        ],
+        examHistory: [
+          { term: 'Term 1 Mid-Year Assessment', pct: '89.7%', grade: 'A1', rank: 'Top 10%' },
+          { term: 'Unit Test I Assessment', pct: '87.4%', grade: 'A2', rank: 'Top 15%' }
+        ]
+      },
+      notices: [
+        {
+          id: 101,
+          category: 'Academic',
+          title: 'Parent-Teacher Interaction (Term 2)',
+          date: '10 Dec 2026',
+          unread: true,
+          summary: 'Scheduled for Saturday, 19 Dec · 09:30 AM in Class 6-B.',
+          body: 'Dear Students and Parents, the Term 2 Parent-Teacher Interaction will be held on Saturday, 19 December 2026 from 09:30 AM to 12:30 PM. Subject teachers will discuss Unit Test II preparation and Term 1 progress portfolios.',
+          attachment: 'PTM_Slot_Schedule_Grade6.pdf'
+        },
+        {
+          id: 102,
+          category: 'Examination',
+          title: 'Unit Test II Examination Guidelines & Date Sheet',
+          date: '09 Dec 2026',
+          unread: true,
+          summary: 'Commencing 18 Dec 2026. Carry transparent stationery pouch.',
+          body: 'Unit Test II assessments for Grade 6 will begin on Friday, 18 December 2026. Students must report to their assigned classrooms by 08:45 AM. Electronic watches and calculators are not permitted.',
+          attachment: 'UT2_DateSheet_2026.pdf'
+        },
+        {
+          id: 103,
+          category: 'Holiday',
+          title: 'Winter Break Schedule',
+          date: '04 Dec 2026',
+          unread: false,
+          summary: 'School closed from 26 Dec 2026 to 04 Jan 2027.',
+          body: 'The school will observe Winter Break from Saturday, 26 December 2026 through Monday, 04 January 2027. Regular classes will resume on Tuesday, 05 January 2027 at 08:00 AM.',
+          attachment: 'Academic_Calendar_Revision.pdf'
+        }
+      ],
+      activityTimeline: [
+        { title: 'Morning Campus Check-in', desc: 'Recorded at Main Gate · 07:58 AM', time: 'Today', dotColor: '#167B50' },
+        { title: 'Submitted English Assignment', desc: 'Chapter 5 Character Sketch uploaded', time: 'Yesterday', dotColor: '#167B50' },
+        { title: 'Term 1 Report Card Published', desc: 'Overall Grade A1 (89.7% aggregate)', time: '05 Dec', dotColor: '#5C6F66' }
+      ]
+    };
+
+    function currentStudent() {
+      return state.students[state.selectedStudentIndex];
+    }
+
+    function switchStudent(targetIdx) {
+      if (typeof targetIdx === 'number') {
+        if (state.selectedStudentIndex === targetIdx) return;
+        state.selectedStudentIndex = targetIdx;
+      } else {
+        state.selectedStudentIndex = state.selectedStudentIndex === 0 ? 1 : 0;
+      }
+      const st = currentStudent();
+      state.notifications[0].body = `${st.name} arrived at school at 07:58 AM.`;
+      state.quickActionCatalog.forEach(item => {
+        if (item.id === 'qa-att') item.sub = st.attendancePct;
+        if (item.id === 'qa-acad') item.sub = st.gradeSummary;
+        if (item.id === 'qa-fee') item.sub = st.feeDue ? `${st.feeAmount} Due` : 'All Paid';
+      });
+      revealSwipeHint();
+      showToast(`Switched to ${st.name}`);
+      render();
+    }
+
+    function revealSwipeHint() {
+      state.showSwipeHint = true;
+      clearTimeout(window._sxSwipeHintTimer);
+      window._sxSwipeHintTimer = setTimeout(() => {
+        state.showSwipeHint = false;
+        render();
+      }, 1800);
+    }
+
+    // Touch & mouse horizontal swipe handler for the Student Identity Card
+    let _cardSwipeStartX = null;
+    function onStudentCardSwipeStart(e) {
+      _cardSwipeStartX = e.touches ? e.touches[0].clientX : e.clientX;
+    }
+    function onStudentCardSwipeEnd(e) {
+      if (_cardSwipeStartX === null) return;
+      const endX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+      const diffX = endX - _cardSwipeStartX;
+      _cardSwipeStartX = null;
+      if (Math.abs(diffX) > 36) {
+        switchStudent(diffX < 0 ? 1 : 0);
+      } else {
+        revealSwipeHint();
+        render();
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & INTERACTION CONTROLLERS
+    // =========================================================================
+    function setViewport(mode) {
+      state.viewport = mode;
+      render();
+    }
+
+    function navigateTo(route) {
+      if (route === state.activeRoute) return;
+      state.routeHistory.push(state.activeRoute);
+      state.activeRoute = route;
+      state.showNotifSheet = false;
+      state.activeModalHtml = null;
+      render();
+    }
+
+    function goBack() {
+      if (state.routeHistory.length > 0) {
+        state.activeRoute = state.routeHistory.pop();
+      } else {
+        state.activeRoute = 'dashboard';
+      }
+      render();
+    }
+
+    function toggleNotifSheet(open) {
+      state.showNotifSheet = open;
+      if (open) {
+        state.unreadNotifCount = 0;
+        state.notifications.forEach(n => n.unread = false);
+      }
+      render();
+    }
+
+    function openGlobalModal(innerHtml) {
+      state.activeModalHtml = innerHtml;
+      render();
+    }
+
+    function closeGlobalModal() {
+      state.activeModalHtml = null;
+      render();
+    }
+
+    function showToast(msg) {
+      state.toastMessage = msg;
+      render();
+      clearTimeout(window._sxToastTimer);
+      window._sxToastTimer = setTimeout(() => {
+        state.toastMessage = null;
+        render();
+      }, 2400);
+    }
+
+    // =========================================================================
+    // QUICK ACTIONS CUSTOMIZER CONTROLLERS
+    // =========================================================================
+    function openQuickActionsEditor(preserveScroll = false, scrollToBottom = false) {
+      const existingList = document.getElementById('qa-editor-scroll');
+      const savedScrollTop = preserveScroll && existingList ? existingList.scrollTop : 0;
+
+      const routeLabels = {
+        attendance: 'Attendance',
+        homework: 'Homework',
+        fees: 'Fees',
+        transport: 'Transport',
+        events: 'Events & Gallery',
+        timetable: 'Timetable',
+        academics: 'Academics',
+        notices: 'Notices',
+        profile: 'Profile'
+      };
+
+      const rowsHtml = state.quickActionCatalog.map((item, idx) => `
+        <div class="p-2.5 rounded-2xl border ${item.enabled ? 'border-[#D5ECDF] bg-[#EBF7F0]/50' : 'border-[#EAEEF0] bg-white'} flex items-center justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-xl ${item.enabled ? 'bg-[#167B50] text-white' : 'bg-[#F5F7F6] text-[#5C6F66]'} flex items-center justify-center shrink-0">
+              <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-[12.5px] text-[#263B32] truncate">${item.label}</p>
+              <p class="text-[10.5px] text-[#5C6F66] truncate">${item.sub}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveQuickAction('${item.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg border border-[#EAEEF0] bg-white text-[#5C6F66] hover:text-[#263B32] disabled:opacity-35 flex items-center justify-center" title="Move Up">
+              <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="moveQuickAction('${item.id}', 1)" ${idx === state.quickActionCatalog.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg border border-[#EAEEF0] bg-white text-[#5C6F66] hover:text-[#263B32] disabled:opacity-35 flex items-center justify-center" title="Move Down">
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="toggleQuickActionItem('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 ${item.enabled ? 'bg-[#167B50] text-white hover:bg-[#116340]' : 'bg-[#F5F7F6] text-[#5C6F66] hover:bg-[#E8F5EE] hover:text-[#167B50]'}">
+              ${item.enabled ? 'On' : 'Add'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      openGlobalModal(`
+        <!-- Locked Top Header -->
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <h3 class="font-bold text-[15px] text-[#263B32] truncate">Customize Quick Actions</h3>
+            <p class="text-[11px] text-[#5C6F66] truncate">Toggle, reorder, or create custom shortcuts</p>
+          </div>
+          <button onclick="closeGlobalModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] hover:text-[#263B32] flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Scrollable Middle Body -->
+        <div id="qa-editor-scroll" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-2.5">
+          ${rowsHtml}
+
+          <!-- Add Custom Shortcut Form -->
+          <div class="mt-3 pt-3 border-t border-[#EAEEF0]">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#5C6F66] mb-2">Create New Shortcut</p>
+            <div class="space-y-2">
+              <input id="custom-qa-label" type="text" maxlength="20" placeholder="Shortcut name (e.g. Exam Dates)" class="w-full px-3 py-2 rounded-xl border border-[#EAEEF0] text-[12.5px] text-[#263B32] focus:outline-none focus:border-[#167B50]" />
+              <div class="flex items-center gap-2">
+                <select id="custom-qa-route" class="min-w-0 flex-1 px-2.5 py-2 rounded-xl border border-[#EAEEF0] text-[12px] text-[#263B32] bg-white focus:outline-none focus:border-[#167B50]">
+                  ${Object.entries(routeLabels).map(([val, lbl]) => `<option value="${val}">Opens ${lbl}</option>`).join('')}
+                </select>
+                <button onclick="addCustomQuickAction()" class="px-3.5 py-2 rounded-xl bg-[#E8F5EE] text-[#167B50] font-semibold text-[12px] hover:bg-[#d8efe2] whitespace-nowrap shrink-0">
+                  + Create
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Locked Bottom Footer -->
+        <div class="px-4 pt-3 pb-5 border-t border-[#EAEEF0] bg-white flex items-center gap-2.5 shrink-0">
+          <button onclick="resetQuickActionsDefault()" class="px-3.5 py-3 rounded-2xl border border-[#EAEEF0] text-[12px] font-semibold text-[#5C6F66] hover:bg-[#F5F7F6] whitespace-nowrap shrink-0">
+            Reset Default
+          </button>
+          <button onclick="closeGlobalModal()" class="flex-1 min-w-0 py-3 px-4 rounded-2xl bg-[#167B50] text-white text-[13px] font-semibold hover:bg-[#116340] truncate">
+            Done
+          </button>
+        </div>
+      `);
+
+      requestAnimationFrame(() => {
+        const listEl = document.getElementById('qa-editor-scroll');
+        if (!listEl) return;
+        if (scrollToBottom) {
+          listEl.scrollTop = listEl.scrollHeight;
+        } else if (preserveScroll) {
+          listEl.scrollTop = savedScrollTop;
+        }
+      });
+    }
+
+    function toggleQuickActionItem(id) {
+      const item = state.quickActionCatalog.find(a => a.id === id);
+      if (!item) return;
+      const enabledCount = state.quickActionCatalog.filter(a => a.enabled).length;
+      if (item.enabled && enabledCount <= 1) {
+        showToast('Keep at least 1 quick action active');
+        return;
+      }
+      item.enabled = !item.enabled;
+      openQuickActionsEditor(true, false);
+    }
+
+    function moveQuickAction(id, direction) {
+      const idx = state.quickActionCatalog.findIndex(a => a.id === id);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= state.quickActionCatalog.length) return;
+      const temp = state.quickActionCatalog[idx];
+      state.quickActionCatalog[idx] = state.quickActionCatalog[targetIdx];
+      state.quickActionCatalog[targetIdx] = temp;
+      openQuickActionsEditor(true, false);
+    }
+
+    function addCustomQuickAction() {
+      const input = document.getElementById('custom-qa-label');
+      const select = document.getElementById('custom-qa-route');
+      const label = input ? input.value.trim() : '';
+      const route = select ? select.value : 'academics';
+      if (!label) {
+        showToast('Enter a shortcut name first');
+        return;
+      }
+      const routeIconMap = {
+        attendance: 'calendar-check',
+        homework: 'book-open-check',
+        fees: 'credit-card',
+        transport: 'bus',
+        events: 'image',
+        timetable: 'clock',
+        academics: 'award',
+        notices: 'megaphone',
+        profile: 'user-check'
+      };
+      state.quickActionCatalog.push({
+        id: 'qa-custom-' + Date.now(),
+        label: label,
+        sub: 'Custom Shortcut',
+        subHighlight: true,
+        icon: routeIconMap[route] || 'bookmark',
+        route: route,
+        enabled: true
+      });
+      showToast(`Added "${label}" shortcut`);
+      openQuickActionsEditor(true, true);
+    }
+
+    function resetQuickActionsDefault() {
+      const st = currentStudent();
+      state.quickActionCatalog = [
+        { id: 'qa-att', label: 'Attendance', sub: st.attendancePct, subHighlight: true, icon: 'calendar-check', route: 'attendance', enabled: true },
+        { id: 'qa-hw', label: 'Homework', sub: `${state.homework.length} Assigned`, subHighlight: false, icon: 'book-open-check', route: 'homework', enabled: true },
+        { id: 'qa-fee', label: 'Fees', sub: st.feeDue ? `${st.feeAmount} Due` : 'All Paid', subHighlight: true, icon: 'credit-card', route: 'fees', enabled: true },
+        { id: 'qa-bus', label: 'Transport', sub: 'Route #14 · Live', subHighlight: true, icon: 'bus', route: 'transport', enabled: true },
+        { id: 'qa-ev', label: 'Events & Gallery', sub: 'Photos & Links', subHighlight: false, icon: 'image', route: 'events', enabled: true },
+        { id: 'qa-acad', label: 'Academics', sub: st.gradeSummary, subHighlight: true, icon: 'award', route: 'academics', enabled: true },
+        { id: 'qa-not', label: 'Notices', sub: '2 Unread Circulars', subHighlight: false, icon: 'megaphone', route: 'notices', enabled: false },
+        { id: 'qa-tt', label: 'Timetable', sub: '6 Periods Today', subHighlight: false, icon: 'clock', route: 'timetable', enabled: false },
+        { id: 'qa-prof', label: 'Profile', sub: 'ID & Guardian', subHighlight: false, icon: 'user-check', route: 'profile', enabled: false }
+      ];
+      showToast('Quick actions restored to default');
+      openQuickActionsEditor(true, false);
+    }
+
+    // =========================================================================
+    // SCREEN 2: FEES & PAYMENTS
+    // =========================================================================
+    function renderFeesScreen(isDesktop) {
+      const st = currentStudent();
+
+      return `
+        <div class="${isDesktop ? 'grid grid-cols-12 gap-5 items-start' : 'space-y-3.5'}">
+          <div class="${isDesktop ? 'col-span-6' : ''}">
+            ${st.feeDue ? `
+              <section class="sx-card p-4 overflow-hidden">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold">
+                      ${st.feeDueDate}
+                    </span>
+                    <h2 class="font-bold text-[15.5px] text-[#263B32] mt-2 break-words">${st.feeTitle}</h2>
+                    <p class="text-[11.5px] text-[#5C6F66] mt-0.5 truncate">${st.feeInvoice} · ${st.name}</p>
+                  </div>
+                  <span class="font-bold text-[19px] text-[#263B32] whitespace-nowrap shrink-0">${st.feeAmount}</span>
+                </div>
+
+                <div class="mt-3.5 pt-3 border-t border-[#EAEEF0] space-y-1.5 text-xs">
+                  <div class="flex justify-between gap-2"><span class="text-[#5C6F66]">Tuition Fee</span><span class="font-semibold text-[#263B32]">₹12,000</span></div>
+                  <div class="flex justify-between gap-2"><span class="text-[#5C6F66]">Science &amp; Computer Lab</span><span class="font-semibold text-[#263B32]">₹2,500</span></div>
+                </div>
+
+                <button onclick="openFeePaymentModal()" class="mt-4 w-full py-3 rounded-2xl bg-[#167B50] hover:bg-[#116340] active:scale-[0.99] text-white font-semibold text-[13px] transition-all">
+                  Pay ${st.feeAmount} Now
+                </button>
+              </section>
+            ` : `
+              <section class="sx-card p-4 bg-[#EBF7F0] border-[#D5ECDF] flex items-center gap-3 overflow-hidden">
+                <div class="w-10 h-10 rounded-full bg-[#167B50] text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="check" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h2 class="font-bold text-[14.5px] text-[#263B32]">No Pending Fee Dues</h2>
+                  <p class="text-[11.5px] text-[#5C6F66] mt-0.5 break-words">All school fees for ${st.name} are paid up to date.</p>
+                </div>
+              </section>
+            `}
+          </div>
+
+          <section class="sx-card p-4 overflow-hidden ${isDesktop ? 'col-span-6' : ''}">
+            <h3 class="font-bold text-[14.5px] text-[#263B32] mb-3">Payment History</h3>
+            <div class="divide-y divide-[#EAEEF0]">
+              ${st.feeHistory.map(item => `
+                <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2 min-w-0">
+                  <div class="min-w-0 flex-1">
+                    <p class="font-semibold text-[13px] text-[#263B32] truncate">${item.title}</p>
+                    <p class="text-[11px] text-[#5C6F66] mt-0.5 truncate">${item.meta}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="font-bold text-[13px] text-[#263B32] whitespace-nowrap">${item.amount}</span>
+                    <button onclick="showToast('Receipt downloaded')" class="block text-[10.5px] font-semibold text-[#167B50] hover:underline ml-auto mt-0.5">Receipt</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function openFeePaymentModal() {
+      const st = currentStudent();
+      const isUpi = state.selectedPaymentMethod === 'upi';
+
+      openGlobalModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <h3 class="font-bold text-[15px] text-[#263B32] truncate">Confirm Fee Payment</h3>
+          <button onclick="closeGlobalModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-3">
+          <div class="p-3.5 rounded-2xl bg-[#F5F7F6] border border-[#EAEEF0]">
+            <p class="text-[11px] text-[#5C6F66]">${st.name} · ${st.classSection}</p>
+            <p class="font-bold text-[14px] text-[#263B32] mt-0.5">${st.feeTitle}</p>
+            <div class="flex items-center justify-between mt-2.5 pt-2.5 border-t border-[#EAEEF0]">
+              <span class="text-xs text-[#5C6F66]">Total Payable</span>
+              <span class="font-bold text-[16px] text-[#167B50]">${st.feeAmount}</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button type="button" onclick="selectPaymentMethod('upi')" class="w-full p-3 rounded-xl border ${isUpi ? 'border-[#167B50] bg-[#EBF7F0]' : 'border-[#EAEEF0] bg-white hover:bg-[#F5F7F6]'} flex items-center justify-between gap-2 text-left transition-colors">
+              <div>
+                <span class="block text-xs ${isUpi ? 'font-semibold text-[#263B32]' : 'font-medium text-[#5C6F66]'}">UPI / Instant Bank Transfer</span>
+                <span class="block text-[10.5px] text-[#5C6F66] mt-0.5">GPay, PhonePe, Paytm, BHIM</span>
+              </div>
+              <span class="w-4 h-4 rounded-full ${isUpi ? 'border-4 border-[#167B50] bg-white' : 'border border-slate-300'} shrink-0"></span>
+            </button>
+
+            <button type="button" onclick="selectPaymentMethod('card')" class="w-full p-3 rounded-xl border ${!isUpi ? 'border-[#167B50] bg-[#EBF7F0]' : 'border-[#EAEEF0] bg-white hover:bg-[#F5F7F6]'} flex items-center justify-between gap-2 text-left transition-colors">
+              <div>
+                <span class="block text-xs ${!isUpi ? 'font-semibold text-[#263B32]' : 'font-medium text-[#5C6F66]'}">Debit / Credit Card</span>
+                <span class="block text-[10.5px] text-[#5C6F66] mt-0.5">Visa, Mastercard, RuPay</span>
+              </div>
+              <span class="w-4 h-4 rounded-full ${!isUpi ? 'border-4 border-[#167B50] bg-white' : 'border border-slate-300'} shrink-0"></span>
+            </button>
+          </div>
+
+          ${!isUpi ? `
+            <div class="p-3 rounded-2xl border border-[#EAEEF0] bg-[#F5F7F6]/70 space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#263B32] mb-1">Card Number</label>
+                <input type="text" maxlength="19" placeholder="4532 •••• •••• 8841" class="w-full px-3 py-2 rounded-xl border border-[#EAEEF0] bg-white text-xs text-[#263B32] focus:outline-none focus:border-[#167B50]" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#263B32] mb-1">Expiry</label>
+                  <input type="text" maxlength="5" placeholder="08/29" class="w-full px-3 py-2 rounded-xl border border-[#EAEEF0] bg-white text-xs text-[#263B32] focus:outline-none focus:border-[#167B50]" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#263B32] mb-1">CVV</label>
+                  <input type="password" maxlength="3" placeholder="•••" class="w-full px-3 py-2 rounded-xl border border-[#EAEEF0] bg-white text-xs text-[#263B32] focus:outline-none focus:border-[#167B50]" />
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="px-4 pt-3 pb-5 border-t border-[#EAEEF0] bg-white shrink-0">
+          <button onclick="completeFeePayment()" class="w-full py-3 rounded-2xl bg-[#167B50] hover:bg-[#116340] text-white text-xs font-semibold">
+            Pay ${st.feeAmount} via ${isUpi ? 'UPI' : 'Card'}
+          </button>
+        </div>
+      `);
+    }
+
+    function selectPaymentMethod(method) {
+      state.selectedPaymentMethod = method;
+      openFeePaymentModal();
+    }
+
+    function completeFeePayment() {
+      const st = currentStudent();
+      st.feeDue = false;
+      st.feeHistory.unshift({
+        title: st.feeTitle,
+        meta: 'Paid on 11 Dec 2026 · #SX-2026-9418',
+        amount: st.feeAmount
+      });
+      state.quickActionCatalog.forEach(item => {
+        if (item.id === 'qa-fee') item.sub = 'All Paid';
+      });
+      closeGlobalModal();
+      showToast(`Fee payment of ${st.feeAmount} completed!`);
+    }
+
+    // =========================================================================
+    // HOMEWORK & EVENT MODALS
+    // =========================================================================
+    function openHomeworkModal(id) {
+      const hw = state.homework.find(h => h.id === id);
+      if (!hw) return;
+
+      openGlobalModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <span class="text-xs font-bold text-[#167B50] uppercase tracking-wider truncate">${hw.subject}</span>
+          <button onclick="closeGlobalModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] hover:text-[#263B32] flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-bold text-[15px] text-[#263B32] leading-snug break-words">${hw.title}</h3>
+            <span class="px-2.5 py-1 rounded-full bg-[#E8F5EE] text-[#167B50] text-[11px] font-semibold whitespace-nowrap shrink-0">${hw.dueDate}</span>
+          </div>
+          <p class="text-[11px] text-[#5C6F66] mt-1">Assigned by ${hw.teacher} · ${hw.assignedDate}</p>
+
+          <div class="mt-3 p-3.5 rounded-2xl bg-[#F5F7F6] border border-[#EAEEF0]">
+            <p class="text-[12.5px] text-[#263B32] leading-relaxed break-words">${hw.desc}</p>
+          </div>
+
+          <div class="mt-3 space-y-2">
+            <div onclick="showToast('Downloading ${hw.attachment}...')" class="p-3 rounded-xl border border-[#EAEEF0] flex items-center justify-between gap-2 cursor-pointer hover:bg-[#F5F7F6] min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <i data-lucide="file-text" class="w-4 h-4 text-[#167B50] shrink-0"></i>
+                <span class="text-xs font-medium text-[#263B32] truncate">${hw.attachment}</span>
+              </div>
+              <i data-lucide="download" class="w-4 h-4 text-[#5C6F66] shrink-0"></i>
+            </div>
+            <div onclick="showToast('Opening ${hw.material}...')" class="p-3 rounded-xl border border-[#EAEEF0] flex items-center justify-between gap-2 cursor-pointer hover:bg-[#F5F7F6] min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <i data-lucide="book-open" class="w-4 h-4 text-[#167B50] shrink-0"></i>
+                <span class="text-xs font-medium text-[#263B32] truncate">${hw.material}</span>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-[#5C6F66] shrink-0"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-4 pt-3 pb-5 border-t border-[#EAEEF0] bg-white shrink-0">
+          <button onclick="closeGlobalModal()" class="w-full py-3 rounded-2xl bg-[#167B50] hover:bg-[#116340] text-white text-xs font-semibold">
+            Done
+          </button>
+        </div>
+      `);
+    }
+
+    function openEventAlbumModal(id) {
+      const ev = state.eventsGallery.find(e => e.id === id);
+      if (!ev) return;
+
+      openGlobalModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <span class="px-2.5 py-0.5 rounded-md bg-[#E8F5EE] text-[#167B50] text-[10.5px] font-bold uppercase">${ev.tag}</span>
+          <button onclick="closeGlobalModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] hover:text-[#263B32] flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-3">
+          <div>
+            <h3 class="font-bold text-[15.5px] text-[#263B32] leading-snug break-words">${ev.title}</h3>
+            <p class="text-[11px] text-[#5C6F66] mt-1">${ev.meta}</p>
+          </div>
+
+          <!-- Photo Thumbnails Preview Grid -->
+          <div class="grid grid-cols-3 gap-2">
+            ${ev.photos.map(ph => `
+              <div onclick="showToast('Viewing ${ph.caption}')" class="${ph.tone} border border-[#CBE6D4] rounded-xl p-2.5 h-24 flex flex-col items-center justify-center text-center cursor-pointer hover:opacity-90">
+                <i data-lucide="image" class="w-5 h-5 text-[#167B50] mb-1"></i>
+                <span class="text-[10px] font-semibold text-[#263B32] leading-tight line-clamp-2">${ph.caption}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <p class="text-[12.5px] text-[#263B32] leading-relaxed bg-[#F5F7F6] p-3.5 rounded-2xl border border-[#EAEEF0] break-words">
+            ${ev.description}
+          </p>
+
+          <!-- Shared School Photo Album Link -->
+          <div class="p-3 rounded-xl border border-[#D5ECDF] bg-[#EBF7F0] flex items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0 flex-1">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#167B50]">Official Function Album Link</p>
+              <p class="text-[11.5px] font-medium text-[#263B32] truncate mt-0.5">${ev.driveLink}</p>
+            </div>
+            <button onclick="copyAlbumLink('${ev.driveLink}')" class="px-3 py-1.5 rounded-lg bg-[#167B50] text-white text-[11px] font-semibold hover:bg-[#116340] whitespace-nowrap shrink-0">
+              Copy Link
+            </button>
+          </div>
+        </div>
+
+        <div class="px-4 pt-3 pb-5 border-t border-[#EAEEF0] bg-white flex items-center gap-2 shrink-0">
+          <button onclick="showToast('Opening full school photo gallery...')" class="flex-1 min-w-0 py-3 px-3 rounded-2xl bg-[#E8F5EE] text-[#167B50] text-xs font-semibold truncate">
+            Open Photo Gallery
+          </button>
+          <button onclick="closeGlobalModal()" class="px-5 py-3 rounded-2xl bg-[#167B50] text-white text-xs font-semibold shrink-0">
+            Close
+          </button>
+        </div>
+      `);
+    }
+
+    function copyAlbumLink(url) {
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(tempInput);
+      showToast('Function album link copied!');
+    }
+
+    function openNoticeModal(id) {
+      const item = state.notices.find(n => n.id === id);
+      if (!item) return;
+      item.unread = false;
+
+      openGlobalModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#E8F5EE] text-[#167B50] text-[11px] font-semibold">${item.category}</span>
+          <button onclick="closeGlobalModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] hover:text-[#263B32] flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5">
+          <h3 class="font-bold text-[15px] text-[#263B32] leading-snug break-words">${item.title}</h3>
+          <p class="text-[11px] text-[#5C6F66] mt-1">Published ${item.date}</p>
+          <p class="text-[12.5px] text-[#263B32] leading-relaxed mt-3 bg-[#F5F7F6] p-3.5 rounded-2xl border border-[#EAEEF0] break-words">${item.body}</p>
+          ${item.attachment ? `
+            <div onclick="showToast('Downloading ${item.attachment}...')" class="mt-3 p-3 rounded-xl border border-[#EAEEF0] flex items-center justify-between gap-2 cursor-pointer hover:bg-[#F5F7F6] min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <i data-lucide="paperclip" class="w-4 h-4 text-[#167B50] shrink-0"></i>
+                <span class="text-xs font-medium text-[#263B32] truncate">${item.attachment}</span>
+              </div>
+              <span class="text-[11px] font-semibold text-[#167B50] whitespace-nowrap shrink-0">Download</span>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="px-4 pt-3 pb-5 border-t border-[#EAEEF0] bg-white shrink-0">
+          <button onclick="closeGlobalModal()" class="w-full py-3 rounded-2xl bg-[#167B50] text-white text-xs font-semibold">Done</button>
+        </div>
+      `);
+    }
+    function openCalendarDayModal(day, statusType, monthLabel) {
+      state.selectedCalendarDay = day;
+      const labels = {
+        present: 'Present · Checked in at 07:58 AM',
+        absent: 'Absent · Full Day',
+        leave: 'Approved Leave · Medical Application',
+        weekend: 'School Holiday / Sunday',
+        upcoming: 'Upcoming School Day'
+      };
+      const label = labels[statusType] || 'Present';
+      const displayMonth = monthLabel || 'December 2026';
+      openGlobalModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <span class="text-xs font-bold text-[#167B50]">Attendance Record</span>
+          <button onclick="closeGlobalModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5">
+          <h3 class="font-bold text-[16px] text-[#263B32]">${displayMonth.replace(' (To Date)', '')} ${day}</h3>
+          <div class="mt-3 p-3.5 rounded-2xl bg-[#F5F7F6] border border-[#EAEEF0] space-y-2.5 text-xs">
+            <div class="flex justify-between gap-2"><span class="text-[#5C6F66]">Status</span><span class="font-bold text-[#263B32] text-right">${label}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#5C6F66]">Student</span><span class="font-semibold text-[#263B32] text-right">${currentStudent().name} (${currentStudent().classSection})</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[#5C6F66]">Recorded By</span><span class="font-semibold text-[#263B32] text-right">Main Gate RFID &amp; Class Teacher</span></div>
+          </div>
+        </div>
+
+        <div class="px-4 pt-3 pb-5 border-t border-[#EAEEF0] bg-white shrink-0">
+          <button onclick="closeGlobalModal()" class="w-full py-3 rounded-2xl bg-[#167B50] text-white text-xs font-semibold">Close</button>
+        </div>
+      `);
+    }
+
+    function openHeaderAccountSheet() {
+      const st = currentStudent();
+      openGlobalModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <h3 class="font-bold text-[15px] text-[#263B32] truncate">Switch Student</h3>
+            <p class="text-[11px] text-[#5C6F66] truncate">${st.schoolName}</p>
+          </div>
+          <button onclick="closeGlobalModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] hover:text-[#263B32] flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-3">
+          <!-- Linked Student Selector Cards -->
+          <div class="space-y-2">
+            ${state.students.map((item, idx) => {
+              const isSelected = idx === state.selectedStudentIndex;
+              return `
+                <button onclick="switchStudent(${idx}); openHeaderAccountSheet();" class="w-full p-3 rounded-2xl border transition-all text-left ${isSelected ? 'border-[#167B50] bg-[#EBF7F0] shadow-xs' : 'border-[#EAEEF0] bg-white hover:bg-[#F5F7F6]'}">
+                  <div class="flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-11 h-11 rounded-2xl ${isSelected ? 'bg-[#167B50] text-white' : 'bg-[#F5F7F6] text-[#263B32]'} font-bold text-[15px] flex items-center justify-center shrink-0">
+                        ${item.initials}
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-[14px] font-bold text-[#263B32] truncate">${item.name}</p>
+                        <p class="text-[11px] text-[#5C6F66] truncate">${item.classSection} · Roll #${item.rollNo}</p>
+                      </div>
+                    </div>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isSelected ? 'bg-[#167B50] text-white' : 'border border-[#D5DCE0] bg-white'}">
+                      ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                    </span>
+                  </div>
+
+                  <div class="mt-2.5 pt-2.5 border-t ${isSelected ? 'border-[#D5ECDF]' : 'border-[#EAEEF0]'} grid grid-cols-3 gap-2 text-[10.5px]">
+                    <div>
+                      <p class="text-[#5C6F66]">Student ID</p>
+                      <p class="font-bold text-[#263B32] truncate">${item.studentId}</p>
+                    </div>
+                    <div>
+                      <p class="text-[#5C6F66]">Attendance</p>
+                      <p class="font-bold text-[#167B50] truncate">${item.attendancePct}</p>
+                    </div>
+                    <div>
+                      <p class="text-[#5C6F66]">Fees</p>
+                      <p class="font-bold ${item.feeDue ? 'text-amber-700' : 'text-[#167B50]'} truncate">${item.feeDue ? item.feeAmount + ' Due' : 'All Paid'}</p>
+                    </div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="px-4 pt-3 pb-5 border-t border-[#EAEEF0] bg-white flex items-center gap-2 shrink-0">
+          <button onclick="closeGlobalModal(); showToast('Signed out of Scholixia');" class="px-3.5 py-3 rounded-2xl bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100 shrink-0">
+            Logout
+          </button>
+          <button onclick="closeGlobalModal(); navigateTo('profile');" class="flex-1 min-w-0 py-3 px-4 rounded-2xl bg-[#167B50] hover:bg-[#116340] text-white text-xs font-semibold truncate">
+            Open Full Profile
+          </button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // SCREEN 1: STUDENT DASHBOARD (P0 PRIORITY)
+    // =========================================================================
+    function renderDashboard(isDesktop) {
+      const st = currentStudent();
+      const dot1 = state.selectedStudentIndex === 0 ? 'w-3.5 bg-[#167B50]' : 'w-1.5 bg-slate-300';
+      const dot2 = state.selectedStudentIndex === 1 ? 'w-3.5 bg-[#167B50]' : 'w-1.5 bg-slate-300';
+      const activeQuickActions = state.quickActionCatalog
+        .filter(a => a.enabled)
+        .map(a => a.id === 'qa-hw' ? { ...a, sub: `${state.homework.length} Assigned` } : a);
+
+      // Clean, uncluttered Mobile Dashboard Layout
+      if (!isDesktop) {
+        return `
+          <div class="space-y-5 pb-4">
+
+            <!-- 1. Compact Student Identity Card (Swipe or tap to switch sibling) -->
+            <section
+              ontouchstart="onStudentCardSwipeStart(event)"
+              ontouchend="onStudentCardSwipeEnd(event)"
+              onmousedown="onStudentCardSwipeStart(event)"
+              onmouseup="onStudentCardSwipeEnd(event)"
+              class="sx-card overflow-hidden select-none cursor-grab active:cursor-grabbing transition-all"
+            >
+              <div class="bg-[#EBF7F0] px-4 py-2 flex items-center justify-between border-b border-[#D5ECDF]">
+                <div class="flex items-center gap-1.5 text-[#167B50] min-w-0">
+                  <i data-lucide="graduation-cap" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span class="text-[11px] font-semibold tracking-tight truncate">${st.schoolName}</span>
+                </div>
+              </div>
+
+              <div class="p-4 flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <div class="relative shrink-0">
+                    <div class="w-12 h-12 rounded-2xl bg-[#167B50] text-white font-bold text-[16px] flex items-center justify-center shadow-xs">
+                      ${st.initials}
+                    </div>
+                    <span class="w-3 h-3 rounded-full bg-[#10B981] border-2 border-white absolute -bottom-0.5 -right-0.5"></span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <h1 class="font-bold text-[16px] text-[#263B32] leading-tight truncate">${st.name}</h1>
+                    <p class="text-[11.5px] text-[#5C6F66] font-medium mt-1 truncate">${st.classSection} · ${st.studentId}</p>
+                  </div>
+                </div>
+
+                <!-- Sliding Sibling Switcher Indicator -->
+                <button onclick="event.stopPropagation(); switchStudent();" title="Slide or tap to switch student" class="flex flex-col items-end gap-1 shrink-0 group focus:outline-none">
+                  <div class="bg-[#F5F7F6] border border-[#EAEEF0] px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
+                    <span class="h-1.5 rounded-full transition-all duration-200 ${dot1}"></span>
+                    <span class="h-1.5 rounded-full transition-all duration-200 ${dot2}"></span>
+                  </div>
+                  <span class="text-[10px] text-[#167B50] font-semibold transition-opacity duration-200 ${state.showSwipeHint ? 'opacity-100' : 'opacity-0 pointer-events-none'}">↔ Switch</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- 2. Editable Quick Actions (Pencil Edit Button Only) -->
+            <section>
+              <div class="flex items-center justify-between mb-2.5 px-1">
+                <h2 class="font-bold text-[14.5px] text-[#263B32]">Quick Actions</h2>
+                <button onclick="openQuickActionsEditor()" aria-label="Edit Quick Actions" title="Edit Quick Actions" class="w-7 h-7 rounded-lg bg-white border border-[#EAEEF0] text-[#5C6F66] hover:text-[#167B50] hover:border-[#167B50]/40 flex items-center justify-center transition-colors">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                ${activeQuickActions.map(qa => `
+                  <button onclick="navigateTo('${qa.route}')" class="sx-card p-3 flex items-center justify-between gap-1.5 hover:border-[#167B50]/40 active:scale-[0.99] transition-all text-left min-w-0">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div class="w-9 h-9 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0">
+                        <i data-lucide="${qa.icon}" class="w-4 h-4"></i>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <p class="font-bold text-[12.5px] text-[#263B32] leading-tight truncate">${qa.label}</p>
+                        <p class="text-[10.5px] ${qa.subHighlight ? 'text-[#167B50] font-semibold' : 'text-[#5C6F66]'} mt-0.5 truncate">${qa.sub}</p>
+                      </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#5C6F66] shrink-0"></i>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- 3. Today's Timetable Snapshot -->
+            <section class="sx-card p-4 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 class="font-bold text-[14.5px] text-[#263B32] truncate">Today's Classes</h2>
+                <button onclick="navigateTo('timetable')" class="text-[12px] font-semibold text-[#167B50] hover:underline whitespace-nowrap shrink-0">Full Timetable</button>
+              </div>
+
+              <div class="divide-y divide-[#EAEEF0]">
+                ${state.timetableToday.slice(0, 3).map(cls => {
+                  const isCurrent = cls.status === 'current';
+                  return `
+                    <div onclick="navigateTo('timetable')" class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5 cursor-pointer min-w-0">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <p class="font-semibold text-[13px] text-[#263B32] truncate">${cls.subject}</p>
+                          ${isCurrent ? '<span class="px-1.5 py-0.5 rounded-md bg-[#E8F5EE] text-[#167B50] text-[9.5px] font-bold shrink-0">Now</span>' : ''}
+                        </div>
+                        <p class="text-[11px] text-[#5C6F66] mt-0.5 truncate">${cls.teacher} · ${cls.room}</p>
+                      </div>
+                      <span class="px-2 py-1 rounded-lg ${isCurrent ? 'bg-[#167B50] text-white' : 'bg-[#F5F7F6] text-[#263B32]'} text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                        ${cls.time}
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- 4. Assigned Homework Snapshot -->
+            <section class="sx-card p-4 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 class="font-bold text-[14.5px] text-[#263B32] truncate">Assigned Homework</h2>
+                <button onclick="navigateTo('homework')" class="text-[12px] font-semibold text-[#167B50] hover:underline whitespace-nowrap shrink-0">See all</button>
+              </div>
+
+              <div class="divide-y divide-[#EAEEF0]">
+                ${state.homework.slice(0, 3).map(hw => `
+                  <div onclick="openHomeworkModal(${hw.id})" class="py-2.5 first:pt-0 last:pb-0 flex items-start gap-2.5 cursor-pointer min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0 mt-0.5">
+                      <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2 min-w-0">
+                        <span class="text-[12px] font-semibold text-[#167B50] truncate">${hw.subject}</span>
+                        <span class="text-[10.5px] text-[#5C6F66] whitespace-nowrap shrink-0">${hw.dueDate}</span>
+                      </div>
+                      <p class="text-[12px] text-[#263B32] font-medium mt-0.5 truncate">${hw.title}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- 5. Events & Function Gallery Shortcut + Latest Notice -->
+            <section class="sx-card p-4 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 class="font-bold text-[14.5px] text-[#263B32] truncate">Events &amp; Notices</h2>
+                <button onclick="navigateTo('events')" class="text-[12px] font-semibold text-[#167B50] hover:underline whitespace-nowrap shrink-0">Photo Gallery</button>
+              </div>
+
+              <div class="space-y-2.5">
+                <div onclick="openEventAlbumModal(${state.eventsGallery[1].id})" class="p-3 rounded-xl bg-[#EBF7F0]/70 border border-[#D5ECDF] flex items-center justify-between gap-2 cursor-pointer min-w-0">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div class="w-8 h-8 rounded-xl bg-white text-[#167B50] border border-[#D5ECDF] flex items-center justify-center shrink-0">
+                      <i data-lucide="image" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-[#167B50]">Function Photos &amp; Links</p>
+                      <p class="font-bold text-[12.5px] text-[#263B32] mt-0.5 truncate">${state.eventsGallery[1].title}</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-white text-[#167B50] text-[10.5px] font-bold border border-[#D5ECDF] whitespace-nowrap shrink-0">View</span>
+                </div>
+
+                <div onclick="openNoticeModal(${state.notices[0].id})" class="p-3 rounded-xl bg-[#F5F7F6] border border-[#EAEEF0] cursor-pointer min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-[#E8F5EE] text-[#167B50] text-[10px] font-semibold shrink-0">${state.notices[0].category}</span>
+                    <span class="text-[10.5px] text-[#5C6F66] whitespace-nowrap shrink-0">${state.notices[0].date}</span>
+                  </div>
+                  <p class="font-bold text-[12.5px] text-[#263B32] mt-1.5 truncate">${state.notices[0].title}</p>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        `;
+      }
+
+      // Desktop Multi-Column Dashboard Layout
+      return `
+        <div class="space-y-6">
+
+          <!-- 1. Student Identity & Welcome Card (Desktop Selector Pills — No Swipe Drag) -->
+          <section class="sx-card overflow-hidden">
+            <div class="p-5 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-14 h-14 rounded-2xl bg-[#167B50] text-white font-bold text-[19px] flex items-center justify-center shadow-xs">
+                    ${st.initials}
+                  </div>
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#10B981] border-2 border-white absolute -bottom-0.5 -right-0.5"></span>
+                </div>
+                <div class="min-w-0">
+                  <h1 class="font-bold text-[18px] text-[#263B32] leading-snug truncate">${st.name}</h1>
+                  <p class="text-[13px] text-[#5C6F66] font-medium mt-0.5 truncate">${st.classSection} · ${st.studentId}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 shrink-0">
+                <!-- Desktop Sibling Switcher Pills -->
+                <div class="bg-[#F5F7F6] border border-[#EAEEF0] p-1 rounded-2xl flex items-center gap-1" role="group" aria-label="Switch Student">
+                  ${state.students.map((stu, idx) => {
+                    const isSelected = idx === state.selectedStudentIndex;
+                    return `
+                      <button onclick="switchStudent(${idx})" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-all ${isSelected ? 'bg-white text-[#167B50] shadow-xs border border-[#D5ECDF]' : 'text-[#5C6F66] hover:text-[#263B32] border border-transparent'}">
+                        <span class="w-5 h-5 rounded-full ${isSelected ? 'bg-[#167B50] text-white' : 'bg-[#EAEEF0] text-[#5C6F66]'} text-[9.5px] font-bold flex items-center justify-center shrink-0">${stu.initials}</span>
+                        <span>${stu.firstName}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Editable Quick Actions -->
+          <section>
+            <div class="flex items-center justify-between mb-3 px-1">
+              <h2 class="font-bold text-[15.5px] text-[#263B32]">Quick Actions</h2>
+              <button onclick="openQuickActionsEditor()" aria-label="Edit Quick Actions" title="Edit Quick Actions" class="w-8 h-8 rounded-xl bg-white border border-[#EAEEF0] text-[#5C6F66] hover:text-[#167B50] hover:border-[#167B50]/40 flex items-center justify-center transition-colors">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3.5">
+              ${activeQuickActions.map(qa => `
+                <button onclick="navigateTo('${qa.route}')" class="sx-card p-3.5 flex items-center justify-between hover:border-[#167B50]/40 active:scale-[0.99] transition-all text-left">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0">
+                      <i data-lucide="${qa.icon}" class="w-[18px] h-[18px]"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-bold text-[13.5px] text-[#263B32] leading-tight truncate">${qa.label}</p>
+                      <p class="text-[11.5px] ${qa.subHighlight ? 'text-[#167B50] font-semibold' : 'text-[#5C6F66]'} mt-1 truncate">${qa.sub}</p>
+                    </div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-[#5C6F66] shrink-0"></i>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 3. Main Content Grid -->
+          <div class="grid grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column -->
+            <div class="col-span-7 space-y-6">
+              <section class="sx-card p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="font-bold text-[15.5px] text-[#263B32]">Today's Classes (Fri)</h2>
+                  <button onclick="navigateTo('timetable')" class="text-[12.5px] font-semibold text-[#167B50] hover:underline">Full Timetable</button>
+                </div>
+
+                <div class="divide-y divide-[#EAEEF0]">
+                  ${state.timetableToday.slice(0, 4).map(cls => {
+                    const isCurrent = cls.status === 'current';
+                    return `
+                      <div onclick="navigateTo('timetable')" class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#F5F7F6]/60 rounded-xl px-1.5 transition-colors">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2">
+                            <p class="font-semibold text-[14px] text-[#263B32] truncate">${cls.subject}</p>
+                            ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-[#E8F5EE] text-[#167B50] text-[10px] font-bold">Now</span>' : ''}
+                          </div>
+                          <p class="text-[12px] text-[#5C6F66] mt-1 truncate">${cls.teacher} · ${cls.room}</p>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl ${isCurrent ? 'bg-[#167B50] text-white' : 'bg-[#F5F7F6] text-[#263B32]'} text-[11.5px] font-semibold whitespace-nowrap shrink-0">
+                          ${cls.time}
+                        </span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+
+              <section class="sx-card p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="font-bold text-[15.5px] text-[#263B32]">Assigned Homework</h2>
+                  <button onclick="navigateTo('homework')" class="text-[12.5px] font-semibold text-[#167B50] hover:underline">See all</button>
+                </div>
+
+                <div class="divide-y divide-[#EAEEF0]">
+                  ${state.homework.map(hw => `
+                    <div onclick="openHomeworkModal(${hw.id})" class="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3.5 cursor-pointer hover:bg-[#F5F7F6]/60 rounded-xl px-1.5 transition-colors">
+                      <div class="w-10 h-10 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[13px] font-semibold text-[#167B50]">${hw.subject}</span>
+                          <span class="text-[11.5px] text-[#5C6F66] shrink-0">${hw.dueDate}</span>
+                        </div>
+                        <p class="text-[13px] text-[#263B32] font-medium mt-1 leading-relaxed">${hw.title}</p>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-span-5 space-y-6">
+              <section class="sx-card p-5">
+                <div class="flex items-center justify-between mb-3.5">
+                  <h2 class="font-bold text-[15.5px] text-[#263B32]">Events &amp; Function Gallery</h2>
+                  <button onclick="navigateTo('events')" class="text-[12.5px] font-semibold text-[#167B50] hover:underline">All Albums</button>
+                </div>
+                <div class="space-y-3">
+                  ${state.eventsGallery.slice(0, 2).map(ev => `
+                    <div onclick="openEventAlbumModal(${ev.id})" class="p-3.5 rounded-xl bg-[#F5F7F6] border border-[#EAEEF0] flex items-center justify-between gap-3 cursor-pointer hover:border-[#167B50]/40">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0">
+                          <i data-lucide="image" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                          <p class="text-[10px] font-bold uppercase tracking-wider text-[#167B50]">${ev.tag}</p>
+                          <p class="font-semibold text-[13px] text-[#263B32] truncate mt-0.5">${ev.title}</p>
+                          <p class="text-[11px] text-[#5C6F66] truncate mt-0.5">${ev.meta}</p>
+                        </div>
+                      </div>
+                      <span class="px-3 py-1.5 rounded-lg bg-white text-[#263B32] text-[11.5px] font-semibold border border-[#EAEEF0] shrink-0">View</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+
+              <section class="sx-card p-5">
+                <div class="flex items-center justify-between mb-3.5">
+                  <h2 class="font-bold text-[15.5px] text-[#263B32]">School Communication</h2>
+                  <button onclick="navigateTo('notices')" class="text-[12.5px] font-semibold text-[#167B50] hover:underline">View All</button>
+                </div>
+
+                <div class="flex items-center gap-2 pb-3.5 border-b border-[#EAEEF0]">
+                  <button onclick="state.commTab='announcements'; render();" class="px-4 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${state.commTab === 'announcements' ? 'bg-[#167B50] text-white' : 'bg-[#F5F7F6] text-[#5C6F66] hover:text-[#263B32]'}">
+                    Announcements
+                  </button>
+                  <button onclick="state.commTab='notices'; render();" class="px-4 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${state.commTab === 'notices' ? 'bg-[#167B50] text-white' : 'bg-[#F5F7F6] text-[#5C6F66] hover:text-[#263B32]'}">
+                    Exam Notices
+                  </button>
+                </div>
+
+                <div class="pt-4">
+                  ${state.commTab === 'announcements' ? `
+                    <div onclick="openNoticeModal(${state.notices[0].id})" class="cursor-pointer group">
+                      <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#E8F5EE] text-[#167B50] text-[11px] font-semibold mb-2">Academic</span>
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="font-bold text-[14px] text-[#263B32] group-hover:text-[#167B50] transition-colors">${state.notices[0].title}</p>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-[#5C6F66] shrink-0"></i>
+                      </div>
+                      <p class="text-[12.5px] text-[#5C6F66] mt-1 leading-relaxed">${state.notices[0].summary}</p>
+                    </div>
+                  ` : `
+                    <div onclick="openNoticeModal(${state.notices[1].id})" class="cursor-pointer group">
+                      <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[11px] font-semibold mb-2">Examination</span>
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="font-bold text-[14px] text-[#263B32] group-hover:text-[#167B50] transition-colors">${state.notices[1].title}</p>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-[#5C6F66] shrink-0"></i>
+                      </div>
+                      <p class="text-[12.5px] text-[#5C6F66] mt-1 leading-relaxed">${state.notices[1].summary}</p>
+                    </div>
+                  `}
+                </div>
+              </section>
+
+              <section class="sx-card p-5">
+                <div class="flex items-center justify-between mb-3.5">
+                  <h2 class="font-bold text-[15.5px] text-[#263B32]">Upcoming Exams</h2>
+                  <button onclick="navigateTo('academics')" class="text-[12.5px] font-semibold text-[#167B50] hover:underline">Date Sheet</button>
+                </div>
+                <div class="space-y-3">
+                  ${state.academics.upcomingExams.slice(0, 2).map(ex => `
+                    <div onclick="navigateTo('academics')" class="p-3.5 rounded-xl bg-[#F5F7F6] border border-[#EAEEF0] flex items-center justify-between gap-3 cursor-pointer hover:border-[#167B50]/40">
+                      <div class="min-w-0">
+                        <p class="font-semibold text-[13px] text-[#263B32] truncate">${ex.name}</p>
+                        <p class="text-[11.5px] text-[#5C6F66] mt-0.5 truncate">${ex.syllabus}</p>
+                      </div>
+                      <span class="px-3 py-1 rounded-full bg-white text-[#167B50] text-[11px] font-bold border border-[#D5ECDF] shrink-0">${ex.date}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+
+              <section class="sx-card p-5">
+                <h2 class="font-bold text-[15.5px] text-[#263B32] mb-4">Recent Activity</h2>
+                <div class="space-y-4">
+                  ${state.activityTimeline.map(act => `
+                    <div class="flex items-start gap-3.5">
+                      <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${act.dotColor}"></span>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                          <p class="font-semibold text-[13px] text-[#263B32] truncate">${act.title}</p>
+                          <span class="text-[11px] text-[#5C6F66] shrink-0">${act.time}</span>
+                        </div>
+                        <p class="text-[12px] text-[#5C6F66] mt-0.5 leading-relaxed">${act.desc}</p>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 2: TIMETABLE
+    // =========================================================================
+    function renderTimetableScreen(isDesktop) {
+      const badgeStyles = {
+        completed: 'bg-[#F5F7F6] text-[#5C6F66]',
+        current: 'bg-[#167B50] text-white',
+        upcoming: 'bg-[#E8F5EE] text-[#167B50]',
+        substitute: 'bg-amber-50 text-amber-700 border border-amber-200',
+        rescheduled: 'bg-blue-50 text-blue-700 border border-blue-200',
+        cancelled: 'bg-red-50 text-red-600 border border-red-200'
+      };
+
+      return `
+        <div class="space-y-3.5">
+          <div class="bg-[#ECEFED] p-1 rounded-2xl grid grid-cols-2 gap-1 max-w-xs">
+            <button onclick="state.timetableMode='daily'; render();" class="py-2 rounded-xl text-xs font-semibold transition-all ${state.timetableMode === 'daily' ? 'bg-white text-[#263B32] shadow-xs' : 'text-[#5C6F66]'}">
+              Daily Schedule
+            </button>
+            <button onclick="state.timetableMode='weekly'; render();" class="py-2 rounded-xl text-xs font-semibold transition-all ${state.timetableMode === 'weekly' ? 'bg-white text-[#263B32] shadow-xs' : 'text-[#5C6F66]'}">
+              Weekly View
+            </button>
+          </div>
+
+          ${state.timetableMode === 'daily' ? `
+            <section class="sx-card p-4 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="min-w-0 flex-1">
+                  <h2 class="font-bold text-[15px] text-[#263B32] truncate">Friday, 11 Dec 2026</h2>
+                  <p class="text-[11.5px] text-[#5C6F66] truncate">${currentStudent().classSection}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-[#E8F5EE] text-[#167B50] text-[11px] font-semibold whitespace-nowrap shrink-0">6 Periods</span>
+              </div>
+
+              <div class="divide-y divide-[#EAEEF0]">
+                ${state.timetableToday.map(cls => `
+                  <div class="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-2.5 min-w-0 ${cls.status === 'cancelled' ? 'opacity-65' : ''}">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10.5px] font-bold text-[#167B50]">${cls.period}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize whitespace-nowrap ${badgeStyles[cls.status]}">${cls.status}</span>
+                      </div>
+                      <p class="font-bold text-[13.5px] text-[#263B32] mt-1 truncate ${cls.status === 'cancelled' ? 'line-through' : ''}">${cls.subject}</p>
+                      <p class="text-[11.5px] text-[#5C6F66] truncate">${cls.teacher} · ${cls.room}</p>
+                      ${cls.note ? `<p class="text-[11px] font-medium text-[#167B50] mt-0.5 break-words">${cls.note}</p>` : ''}
+                    </div>
+                    <span class="px-2 py-1 rounded-lg bg-[#F5F7F6] text-[#263B32] text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                      ${cls.time}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : `
+            <section class="sx-card p-4 overflow-x-auto">
+              <h2 class="font-bold text-[15px] text-[#263B32] mb-3">Weekly Timetable (Mon – Fri)</h2>
+              <table class="w-full text-left border-collapse min-w-[460px]">
+                <thead>
+                  <tr class="border-b border-[#EAEEF0] text-[11px] text-[#5C6F66]">
+                    <th class="py-2 pr-3 font-semibold">Day</th>
+                    <th class="py-2 px-2 font-semibold">08:15</th>
+                    <th class="py-2 px-2 font-semibold">09:05</th>
+                    <th class="py-2 px-2 font-semibold">10:10</th>
+                    <th class="py-2 px-2 font-semibold">11:00</th>
+                    <th class="py-2 pl-2 font-semibold">12:15</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EAEEF0] text-[12px]">
+                  ${state.weeklyTimetable.map(row => `
+                    <tr>
+                      <td class="py-2.5 pr-3 font-bold text-[#167B50]">${row.day}</td>
+                      ${row.slots.map(s => `<td class="py-2.5 px-2 font-medium text-[#263B32]">${s}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </section>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 3: ATTENDANCE
+    // =========================================================================
+    function changeAttMonth(idx) {
+      const maxIdx = state.attendance.monthlySummary.length - 1;
+      state.selectedAttMonthIndex = Math.max(0, Math.min(maxIdx, idx));
+      render();
+    }
+
+    function renderAttendanceScreen(isDesktop) {
+      const att = state.attendance;
+      const monthsData = [
+        {
+          label: 'December 2026',
+          totalDays: 31,
+          weekends: [6, 13, 20, 27],
+          leaves: [4],
+          absents: [],
+          upcomingAfter: 11
+        },
+        {
+          label: 'November 2026',
+          totalDays: 30,
+          weekends: [1, 8, 15, 22, 29],
+          leaves: [18],
+          absents: [11],
+          upcomingAfter: 30
+        },
+        {
+          label: 'October 2026',
+          totalDays: 31,
+          weekends: [4, 11, 18, 25],
+          leaves: [],
+          absents: [14],
+          upcomingAfter: 31
+        }
+      ];
+
+      const activeMonth = monthsData[state.selectedAttMonthIndex] || monthsData[0];
+      const days = Array.from({ length: activeMonth.totalDays }, (_, i) => i + 1);
+      const getDayStatus = (d) => {
+        if (activeMonth.weekends.includes(d)) return 'weekend';
+        if (d > activeMonth.upcomingAfter) return 'upcoming';
+        if (activeMonth.leaves.includes(d)) return 'leave';
+        if (activeMonth.absents.includes(d)) return 'absent';
+        return 'present';
+      };
+
+      const cellStyle = {
+        present: 'bg-[#E8F5EE] text-[#167B50] font-bold',
+        absent: 'bg-red-50 text-red-600 font-bold',
+        leave: 'bg-amber-50 text-amber-700 font-bold border border-amber-200',
+        weekend: 'bg-[#F5F7F6] text-[#5C6F66]/60',
+        upcoming: 'bg-white border border-[#EAEEF0] text-[#5C6F66]'
+      };
+
+      return `
+        <div class="${isDesktop ? 'grid grid-cols-12 gap-5 items-start' : 'space-y-3.5'}">
+          <div class="${isDesktop ? 'col-span-6 space-y-4' : 'space-y-3.5'}">
+            <section class="sx-card p-4 overflow-hidden">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs text-[#5C6F66] font-medium">Current Academic Term</p>
+                  <h2 class="font-bold text-[19px] text-[#263B32] mt-0.5 truncate">${att.overallPct} Attendance</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-[#E8F5EE] text-[#167B50] text-[11px] font-semibold whitespace-nowrap shrink-0">Good Standing</span>
+              </div>
+
+              <div class="border-t border-[#EAEEF0] my-3.5"></div>
+
+              <div class="grid grid-cols-3 text-center gap-1">
+                <div>
+                  <p class="font-bold text-[17px] text-[#263B32]">${att.presentDays}</p>
+                  <p class="text-[11px] text-[#5C6F66]">Present</p>
+                </div>
+                <div>
+                  <p class="font-bold text-[17px] text-[#263B32]">${att.absentDays}</p>
+                  <p class="text-[11px] text-[#5C6F66]">Absent</p>
+                </div>
+                <div>
+                  <p class="font-bold text-[17px] text-[#263B32]">${att.leaveDays}</p>
+                  <p class="text-[11px] text-[#5C6F66] truncate">Approved Leave</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="sx-card p-4 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <button onclick="changeAttMonth(${state.selectedAttMonthIndex + 1})" ${state.selectedAttMonthIndex >= monthsData.length - 1 ? 'disabled' : ''} aria-label="Previous Month" class="w-8 h-8 rounded-xl border border-[#EAEEF0] bg-[#F5F7F6] text-[#263B32] flex items-center justify-center disabled:opacity-35 hover:bg-[#E8F5EE] hover:text-[#167B50] shrink-0 transition-colors">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <div class="text-center min-w-0">
+                  <h3 class="font-bold text-[14px] text-[#263B32] truncate">${activeMonth.label} Calendar</h3>
+                  <span class="text-[10.5px] text-[#5C6F66]">Tap any date for details</span>
+                </div>
+                <button onclick="changeAttMonth(${state.selectedAttMonthIndex - 1})" ${state.selectedAttMonthIndex <= 0 ? 'disabled' : ''} aria-label="Next Month" class="w-8 h-8 rounded-xl border border-[#EAEEF0] bg-[#F5F7F6] text-[#263B32] flex items-center justify-center disabled:opacity-35 hover:bg-[#E8F5EE] hover:text-[#167B50] shrink-0 transition-colors">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1 text-center text-[10.5px] font-semibold text-[#5C6F66] mb-1.5">
+                <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1">
+                ${days.map(d => {
+                  const st = getDayStatus(d);
+                  return `
+                    <button onclick="openCalendarDayModal(${d}, '${st}', '${activeMonth.label}')" class="h-8 rounded-xl text-[11.5px] flex items-center justify-center transition-transform active:scale-95 ${cellStyle[st]}">
+                      ${d}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex items-center gap-3 flex-wrap mt-3 pt-3 border-t border-[#EAEEF0] text-[11px] text-[#5C6F66]">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#167B50]"></span>Present</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Leave</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>Absent</span>
+              </div>
+            </section>
+          </div>
+
+          <div class="${isDesktop ? 'col-span-6 space-y-4' : 'space-y-3.5'}">
+            <section class="sx-card p-4 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="font-bold text-[14px] text-[#263B32]">Monthly Attendance Summary</h3>
+                <span class="text-[10.5px] text-[#5C6F66]">Tap to open</span>
+              </div>
+              <div class="space-y-2.5">
+                ${att.monthlySummary.map((m, idx) => {
+                  const isActive = idx === state.selectedAttMonthIndex;
+                  return `
+                    <button onclick="changeAttMonth(${idx})" class="w-full p-3 rounded-xl border ${isActive ? 'bg-[#EBF7F0] border-[#167B50]/50' : 'bg-[#F5F7F6] border-[#EAEEF0] hover:border-[#167B50]/30'} flex items-center justify-between gap-2 min-w-0 text-left transition-all">
+                      <div class="min-w-0 flex-1">
+                        <p class="font-semibold text-[12.5px] ${isActive ? 'text-[#167B50]' : 'text-[#263B32]'} truncate">${m.month}</p>
+                        <p class="text-[11px] text-[#5C6F66] truncate">${m.present} Present · ${m.absent} Absent · ${m.leave} Leave</p>
+                      </div>
+                      <span class="font-bold text-[13px] text-[#167B50] shrink-0">${m.pct}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 4: HOMEWORK & LEARNING
+    // =========================================================================
+    function renderHomeworkScreen(isDesktop) {
+      return `
+        <div class="${isDesktop ? 'grid grid-cols-2 gap-4' : 'space-y-3'}">
+          ${state.homework.map(hw => `
+            <div onclick="openHomeworkModal(${hw.id})" class="sx-card p-4 flex items-start gap-3 cursor-pointer hover:border-[#167B50]/40 transition-all overflow-hidden min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 min-w-0">
+                  <span class="text-xs font-bold text-[#167B50] truncate">${hw.subject}</span>
+                  <span class="text-[11px] text-[#5C6F66] whitespace-nowrap shrink-0">${hw.dueDate}</span>
+                </div>
+                <h3 class="font-bold text-[13.5px] text-[#263B32] mt-1 break-words">${hw.title}</h3>
+                <p class="text-[11.5px] text-[#5C6F66] mt-0.5 line-clamp-2 break-words">${hw.desc}</p>
+                <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-[#EAEEF0] text-[10.5px] text-[#5C6F66]">
+                  <span class="truncate">${hw.teacher}</span>
+                  <span class="font-semibold text-[#167B50] whitespace-nowrap shrink-0">View Attachment</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 4B: EVENTS & GALLERY (FUNCTION PHOTOS & LINKS)
+    // =========================================================================
+    function renderEventsScreen(isDesktop) {
+      return `
+        <div class="${isDesktop ? 'grid grid-cols-2 gap-4' : 'space-y-3'}">
+          ${state.eventsGallery.map(ev => `
+            <div class="sx-card p-4 flex items-center justify-between gap-3 overflow-hidden min-w-0">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-12 h-12 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0">
+                  <i data-lucide="image" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[10px] font-bold tracking-wider uppercase text-[#167B50] truncate">${ev.tag}</p>
+                  <h3 class="font-bold text-[13.5px] text-[#263B32] truncate mt-0.5">${ev.shortTitle}</h3>
+                  <p class="text-[11px] text-[#5C6F66] mt-0.5 truncate">${ev.meta}</p>
+                </div>
+              </div>
+              <button onclick="openEventAlbumModal(${ev.id})" class="px-3.5 py-1.5 rounded-xl border border-[#EAEEF0] bg-white text-[#263B32] text-xs font-semibold hover:bg-[#F5F7F6] whitespace-nowrap shrink-0 transition-colors">
+                View
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 4C: TRANSPORT & GPS BUS TRACKER
+    // =========================================================================
+    function renderTransportScreen(isDesktop) {
+      const st = currentStudent();
+      return `
+        <div class="${isDesktop ? 'grid grid-cols-12 gap-5 items-start' : 'space-y-3.5'}">
+          <section class="sx-card overflow-hidden ${isDesktop ? 'col-span-6' : ''}">
+            <div class="relative h-48 bg-[#EDF2EF] overflow-hidden select-none">
+              <svg class="w-full h-full" viewBox="0 0 360 190" preserveAspectRatio="none">
+                <rect width="360" height="190" fill="#EFF3F1"/>
+                <path d="M0 45 H360 M0 115 H360 M75 0 V190 M195 0 V190 M295 0 V190" stroke="#E0E7E3" stroke-width="7"/>
+                <path d="M25 165 L340 28" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                <path d="M25 165 L202 88" stroke="#167B50" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M202 88 L322 36" stroke="#167B50" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>
+                <circle cx="322" cy="36" r="6" fill="#263B32" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="202" cy="88" r="10" fill="#FFFFFF" stroke="#167B50" stroke-width="2.5"/>
+                <circle cx="202" cy="88" r="5" fill="#167B50"/>
+              </svg>
+
+              <div class="absolute top-3 left-3 bg-white/95 px-3 py-1 rounded-full border border-[#EAEEF0] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#167B50]"></span>
+                <span class="text-[11px] font-semibold text-[#263B32]">Live GPS · ${state.busSpeed} km/h</span>
+              </div>
+
+              <button onclick="refreshBusTelemetry()" aria-label="Refresh GPS" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white border border-[#EAEEF0] flex items-center justify-center text-[#263B32] hover:bg-[#F5F7F6]">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+
+              <div class="absolute bottom-2.5 left-3 right-3 bg-[#181C1E] text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[10.5px] text-slate-300 truncate">ETA at ${st.firstName}'s Bus Stop</p>
+                  <p class="font-bold text-[13.5px] text-white mt-0.5 truncate">02:42 PM (In 8 mins)</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-[#143D2B] border border-[#167B50]/50 text-[#34D399] text-[11px] font-semibold whitespace-nowrap shrink-0">
+                  Route #14
+                </span>
+              </div>
+            </div>
+
+            <div class="p-4 flex items-center justify-between gap-2 min-w-0">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-[14px] text-[#263B32] truncate">Bus HR-10-PA-4821</h3>
+                <p class="text-[11px] text-[#5C6F66] mt-0.5 truncate">Driver: Mahender Singh · Attendant: Sunita Devi</p>
+              </div>
+              <button onclick="showToast('Calling Attendant Sunita Devi...')" class="px-3.5 py-1.5 rounded-full bg-[#E8F5EE] text-[#167B50] text-xs font-semibold flex items-center gap-1.5 hover:bg-[#d8efe2] shrink-0">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                <span>Call</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="sx-card p-4 overflow-hidden ${isDesktop ? 'col-span-6' : ''}">
+            <div class="flex items-center justify-between gap-2 mb-3.5">
+              <h3 class="font-bold text-[14.5px] text-[#263B32] truncate">Route Checkpoints</h3>
+              <span class="text-[11.5px] text-[#5C6F66] whitespace-nowrap shrink-0">Afternoon Drop</span>
+            </div>
+
+            <div class="space-y-4">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-6 h-6 rounded-full bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold text-[13px] text-[#263B32] truncate">Delhi Public Heritage School (Gate 2)</p>
+                  <p class="text-[11.5px] text-[#5C6F66] mt-0.5">02:18 PM · Departed</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-6 h-6 rounded-full bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold text-[13px] text-[#263B32] truncate">Atlas Chowk &amp; Model Town Crossing</p>
+                  <p class="text-[11.5px] text-[#5C6F66] mt-0.5">02:27 PM · Passed</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-6 h-6 rounded-full bg-[#167B50] text-white flex items-center justify-center shrink-0 mt-0.5 ring-4 ring-[#E8F5EE]">
+                  <i data-lucide="navigation" class="w-3 h-3"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold text-[13px] text-[#263B32] truncate">Sector 14 Community Market</p>
+                  <p class="text-[11.5px] font-semibold text-[#167B50] mt-0.5">02:34 PM · Current Location</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-6 h-6 rounded-full bg-[#F5F7F6] flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="w-2.5 h-2.5 rounded-full border-2 border-slate-400"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold text-[13px] text-[#263B32] truncate">Sector 15 Gate No. 3 (${st.firstName}'s Stop)</p>
+                  <p class="text-[11.5px] text-[#5C6F66] mt-0.5">02:42 PM · Scheduled Drop</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function refreshBusTelemetry() {
+      state.busSpeed = Math.floor(31 + Math.random() * 6);
+      showToast('Live bus GPS location updated');
+      render();
+    }
+
+    // =========================================================================
+    // SCREEN 5: ACADEMICS & RESULTS
+    // =========================================================================
+    function renderAcademicsScreen(isDesktop) {
+      const st = currentStudent();
+      return `
+        <div class="${isDesktop ? 'grid grid-cols-12 gap-5 items-start' : 'space-y-3.5'}">
+          <section class="sx-card p-4 overflow-hidden ${isDesktop ? 'col-span-6' : ''}">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EAEEF0] min-w-0">
+              <div class="min-w-0 flex-1">
+                <h2 class="font-bold text-[15.5px] text-[#263B32] truncate">Term 1 Report Card</h2>
+                <p class="text-[11.5px] text-[#5C6F66] truncate">${st.name} · ${st.classSection}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="inline-block px-2.5 py-1 rounded-full bg-[#E8F5EE] text-[#167B50] font-bold text-xs whitespace-nowrap">Grade A1</span>
+                <p class="text-[10.5px] text-[#5C6F66] mt-1 whitespace-nowrap">89.7% Aggregate</p>
+              </div>
+            </div>
+
+            <div class="divide-y divide-[#EAEEF0] mt-1">
+              ${state.academics.subjects.map(sub => `
+                <div class="py-3">
+                  <div class="flex items-center justify-between gap-2 min-w-0">
+                    <div class="min-w-0 flex-1">
+                      <p class="font-bold text-[13px] text-[#263B32] truncate">${sub.name}</p>
+                      <p class="text-[11px] text-[#5C6F66] truncate">${sub.remark}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-xs font-bold text-[#263B32] whitespace-nowrap">${sub.marks}/${sub.total}</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-[#E8F5EE] text-[#167B50] font-bold text-[11px]">${sub.grade}</span>
+                    </div>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-[#F5F7F6] mt-2 overflow-hidden">
+                    <div class="h-full rounded-full bg-[#167B50]" style="width:${sub.marks}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <button onclick="showToast('Official Report Card PDF downloaded')" class="mt-2 w-full py-2.5 px-3 rounded-2xl bg-[#167B50] hover:bg-[#116340] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Download Report Card PDF</span>
+            </button>
+          </section>
+
+          <div class="${isDesktop ? 'col-span-6 space-y-4' : 'space-y-3.5'}">
+            <section class="sx-card p-4 overflow-hidden">
+              <h3 class="font-bold text-[14.5px] text-[#263B32] mb-3">Upcoming Examination Schedule</h3>
+              <div class="space-y-2.5">
+                ${state.academics.upcomingExams.map(ex => `
+                  <div class="p-3 rounded-xl bg-[#F5F7F6] border border-[#EAEEF0] min-w-0">
+                    <div class="flex items-center justify-between gap-2 min-w-0">
+                      <p class="font-bold text-[13px] text-[#263B32] truncate flex-1">${ex.name}</p>
+                      <span class="px-2 py-0.5 rounded-full bg-white text-[#167B50] text-[10.5px] font-bold border border-[#D5ECDF] whitespace-nowrap shrink-0">${ex.date}</span>
+                    </div>
+                    <p class="text-[11px] text-[#5C6F66] mt-1 break-words">${ex.time} · ${ex.room} · Syllabus: ${ex.syllabus}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="sx-card p-4 overflow-hidden">
+              <h3 class="font-bold text-[14.5px] text-[#263B32] mb-3">Examination History</h3>
+              <div class="space-y-2.5">
+                ${state.academics.examHistory.map(eh => `
+                  <div class="p-3 rounded-xl border border-[#EAEEF0] flex items-center justify-between gap-2 min-w-0">
+                    <div class="min-w-0 flex-1">
+                      <p class="font-semibold text-[12.5px] text-[#263B32] truncate">${eh.term}</p>
+                      <p class="text-[11px] text-[#5C6F66] truncate">Standing: ${eh.rank}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="font-bold text-[13px] text-[#167B50] whitespace-nowrap">${eh.pct}</span>
+                      <p class="text-[10.5px] text-[#5C6F66]">Grade ${eh.grade}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 6: NOTICES & ANNOUNCEMENTS
+    // =========================================================================
+    function renderNoticesScreen(isDesktop) {
+      const cats = ['all', 'unread', 'Academic', 'Examination', 'Holiday'];
+      const list = state.notices.filter(n => {
+        if (state.noticeFilter === 'all') return true;
+        if (state.noticeFilter === 'unread') return n.unread;
+        return n.category === state.noticeFilter;
+      });
+
+      return `
+        <div class="space-y-3.5">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            ${cats.map(c => `
+              <button onclick="state.noticeFilter='${c}'; render();" class="px-3 py-1.5 rounded-full text-xs font-semibold capitalize whitespace-nowrap shrink-0 transition-colors ${state.noticeFilter === c ? 'bg-[#167B50] text-white' : 'bg-white border border-[#EAEEF0] text-[#5C6F66]'}">
+                ${c}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="${isDesktop ? 'grid grid-cols-2 gap-4' : 'space-y-3'}">
+            ${list.map(n => `
+              <div onclick="openNoticeModal(${n.id})" class="sx-card p-4 cursor-pointer hover:border-[#167B50]/40 transition-all overflow-hidden min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#E8F5EE] text-[#167B50] text-[10.5px] font-semibold shrink-0">${n.category}</span>
+                    ${n.unread ? '<span class="w-2 h-2 rounded-full bg-[#167B50] shrink-0"></span>' : ''}
+                  </div>
+                  <span class="text-[11px] text-[#5C6F66] whitespace-nowrap shrink-0">${n.date}</span>
+                </div>
+                <h3 class="font-bold text-[13.5px] text-[#263B32] mt-2 break-words">${n.title}</h3>
+                <p class="text-[12px] text-[#5C6F66] mt-1 leading-relaxed break-words">${n.summary}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 7: STUDENT PROFILE
+    // =========================================================================
+    function renderOthersScreen(isDesktop) {
+      const st = currentStudent();
+      const othersMenu = [
+        { route: 'profile', label: 'Student Profile', sub: `${st.name} · ID, Guardian & Settings`, icon: 'user', highlight: true },
+        { route: 'timetable', label: 'Timetable', sub: 'Daily & Weekly Class Schedule', icon: 'clock' },
+        { route: 'attendance', label: 'Attendance', sub: `${st.attendancePct} · Calendar & Logs`, icon: 'calendar-check' },
+        { route: 'academics', label: 'Academics & Results', sub: `${st.gradeSummary} · Report Card`, icon: 'award' },
+        { route: 'notices', label: 'Notices & Circulars', sub: 'School Announcements & Exam Dates', icon: 'megaphone' },
+        { route: 'transport', label: 'Transport & GPS Tracker', sub: 'Route #14 · Live Bus Tracking', icon: 'bus' },
+        { route: 'events', label: 'Events & Gallery', sub: 'Function Photos & Album Links', icon: 'image' }
+      ];
+
+      return `
+        <div class="space-y-3.5">
+          <!-- Active Student Mini Banner -->
+          <div onclick="navigateTo('profile')" class="sx-card p-3.5 flex items-center justify-between gap-3 cursor-pointer hover:border-[#167B50]/40 transition-all">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-[#167B50] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
+                ${st.initials}
+              </div>
+              <div class="min-w-0">
+                <p class="font-bold text-[14px] text-[#263B32] truncate">${st.name}</p>
+                <p class="text-[11.5px] text-[#5C6F66] truncate">${st.classSection} · ${st.studentId}</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#E8F5EE] text-[#167B50] text-[11px] font-semibold whitespace-nowrap shrink-0">
+              View Profile
+            </span>
+          </div>
+
+          <!-- Others Menu List -->
+          <section class="sx-card divide-y divide-[#EAEEF0] overflow-hidden">
+            ${othersMenu.map(item => `
+              <button onclick="navigateTo('${item.route}')" class="w-full p-3.5 flex items-center justify-between gap-2.5 hover:bg-[#F5F7F6] transition-colors text-left min-w-0">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <div class="w-9 h-9 rounded-xl ${item.highlight ? 'bg-[#167B50] text-white' : 'bg-[#E8F5EE] text-[#167B50]'} flex items-center justify-center shrink-0">
+                    <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="font-bold text-[13px] text-[#263B32] truncate">${item.label}</p>
+                    <p class="text-[11px] text-[#5C6F66] truncate mt-0.5">${item.sub}</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-[#5C6F66] shrink-0"></i>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderProfileScreen(isDesktop) {
+      const st = currentStudent();
+      return `
+        <div class="${isDesktop ? 'grid grid-cols-12 gap-5 items-start' : 'space-y-3.5'}">
+          <section class="sx-card p-4 overflow-hidden ${isDesktop ? 'col-span-6' : ''}">
+            <div class="flex items-center gap-3 pb-4 border-b border-[#EAEEF0] min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-[#167B50] text-white font-bold text-[17px] flex items-center justify-center shrink-0">
+                ${st.initials}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h2 class="font-bold text-[16px] text-[#263B32] truncate">${st.name}</h2>
+                <p class="text-xs text-[#5C6F66] truncate">${st.classSection} · Roll #${st.rollNo}</p>
+                <p class="text-[11px] font-semibold text-[#167B50] mt-0.5 truncate">Student ID: ${st.studentId}</p>
+              </div>
+            </div>
+
+            <div class="divide-y divide-[#EAEEF0] text-xs mt-1">
+              <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66] shrink-0">Admission Number</span><span class="font-semibold text-[#263B32] text-right truncate">${st.admissionNo}</span></div>
+              <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66] shrink-0">Date of Birth</span><span class="font-semibold text-[#263B32] text-right truncate">${st.dob}</span></div>
+              <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66] shrink-0">Blood Group</span><span class="font-semibold text-[#263B32] text-right">${st.bloodGroup}</span></div>
+              <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66] shrink-0">School</span><span class="font-semibold text-[#263B32] text-right truncate">${st.schoolName}</span></div>
+            </div>
+          </section>
+
+          <div class="${isDesktop ? 'col-span-6 space-y-4' : 'space-y-3.5'}">
+            <section class="sx-card p-4 overflow-hidden">
+              <h3 class="font-bold text-[14.5px] text-[#263B32] mb-2">Parent / Guardian &amp; Emergency</h3>
+              <div class="divide-y divide-[#EAEEF0] text-xs">
+                <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66] shrink-0">Guardian</span><span class="font-semibold text-[#263B32] text-right truncate">${st.guardianName} (${st.guardianRelation})</span></div>
+                <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66] shrink-0">Phone</span><span class="font-semibold text-[#263B32] text-right truncate">${st.guardianPhone}</span></div>
+                <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66] shrink-0">Email</span><span class="font-semibold text-[#263B32] text-right truncate">${st.guardianEmail}</span></div>
+                <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66] shrink-0">Emergency</span><span class="font-semibold text-[#263B32] text-right break-words">${st.emergencyContact}</span></div>
+              </div>
+            </section>
+
+            <section class="sx-card p-4 space-y-2.5 overflow-hidden">
+              <h3 class="font-bold text-[14.5px] text-[#263B32]">Account Settings</h3>
+              <button onclick="showToast('Password reset link sent to registered email')" class="w-full py-2.5 px-3 rounded-xl border border-[#EAEEF0] text-xs font-semibold text-[#263B32] hover:bg-[#F5F7F6] flex items-center justify-between gap-2">
+                <span class="truncate">Change Account Password</span>
+                <i data-lucide="key-round" class="w-4 h-4 text-[#5C6F66] shrink-0"></i>
+              </button>
+              <button onclick="showToast('Signed out of Scholixia Student Portal')" class="w-full py-2.5 px-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100 flex items-center justify-center gap-2">
+                <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+                <span>Logout</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MASTER SHELL RENDERER (MOBILE FRAME VS DESKTOP WORKSPACE)
+    // =========================================================================
+    function renderActiveScreen(isDesktop) {
+      switch (state.activeRoute) {
+        case 'dashboard': return renderDashboard(isDesktop);
+        case 'fees': return renderFeesScreen(isDesktop);
+        case 'transport': return renderTransportScreen(isDesktop);
+        case 'events': return renderEventsScreen(isDesktop);
+        case 'timetable': return renderTimetableScreen(isDesktop);
+        case 'attendance': return renderAttendanceScreen(isDesktop);
+        case 'homework': return renderHomeworkScreen(isDesktop);
+        case 'academics': return renderAcademicsScreen(isDesktop);
+        case 'notices': return renderNoticesScreen(isDesktop);
+        case 'others': return renderOthersScreen(isDesktop);
+        case 'profile': return renderProfileScreen(isDesktop);
+        default: return renderDashboard(isDesktop);
+      }
+    }
+
+    function render() {
+      const stage = document.getElementById('stage-root');
+      const prevMain = stage ? stage.querySelector('main') : null;
+      const savedMainScrollTop = prevMain ? prevMain.scrollTop : 0;
+
+      // Auto-detect viewport: phone (< 768px) vs laptop/desktop (>= 768px)
+      state.viewport = window.innerWidth >= 768 ? 'desktop' : 'mobile';
+
+      if (state.viewport === 'mobile') {
+        stage.className = 'flex-1 flex flex-col overflow-hidden p-0';
+      } else {
+        stage.className = 'flex-1 flex flex-col overflow-hidden p-0';
+      }
+
+      const titles = {
+        dashboard: 'Scholixia',
+        fees: 'Fees & Payments',
+        transport: 'Transport & GPS Tracker',
+        events: 'Events & Gallery',
+        timetable: 'Timetable',
+        attendance: 'Attendance',
+        homework: 'Homework',
+        academics: 'Academics',
+        notices: 'Notices',
+        others: 'Others',
+        profile: 'Student Profile'
+      };
+
+      if (state.viewport === 'mobile') {
+        const isRoot = state.activeRoute === 'dashboard';
+        const navItems = [
+          { id: 'dashboard', label: 'Home', icon: 'home' },
+          { id: 'fees', label: 'Fees', icon: 'credit-card' },
+          { id: 'homework', label: 'Homework', icon: 'book-open-check' },
+          { id: 'events', label: 'Events', icon: 'image' },
+          { id: 'others', label: 'Others', icon: 'layout-grid' }
+        ];
+
+        stage.innerHTML = `
+          <div class="iphone-frame">
+            <div class="iphone-screen">
+
+              <!-- Compact Mobile Header -->
+              <header class="bg-white border-b border-[#EAEEF0] px-4 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+                ${isRoot ? `
+                  <div onclick="navigateTo('dashboard')" class="flex items-center gap-2 cursor-pointer min-w-0">
+                    <div class="w-8 h-8 rounded-[10px] bg-[#167B50] flex items-center justify-center text-white shrink-0">
+                      <i data-lucide="layers" class="w-4 h-4"></i>
+                    </div>
+                    <span class="font-bold text-[16px] text-[#263B32] tracking-tight truncate">Scholixia</span>
+                  </div>
+                ` : `
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <button onclick="goBack()" aria-label="Back" class="w-8 h-8 rounded-full border border-[#EAEEF0] bg-white flex items-center justify-center text-[#263B32] shrink-0">
+                      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                    <h1 class="font-bold text-[15.5px] text-[#263B32] truncate">${titles[state.activeRoute]}</h1>
+                  </div>
+                `}
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="toggleNotifSheet(!state.showNotifSheet)" aria-label="Notifications" class="w-8 h-8 rounded-full border border-[#EAEEF0] bg-white flex items-center justify-center text-[#263B32] relative">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    ${state.unreadNotifCount > 0 ? `<span class="w-2 h-2 rounded-full bg-[#F59E0B] border border-white absolute top-1.5 right-1.5"></span>` : ''}
+                  </button>
+                  <button onclick="openHeaderAccountSheet()" aria-label="Switch Student" class="w-8 h-8 rounded-full border border-[#D5ECDF] bg-[#167B50] hover:bg-[#116340] text-white font-bold text-[11px] flex items-center justify-center transition-colors shrink-0">
+                    ${currentStudent().initials}
+                  </button>
+                </div>
+              </header>
+
+              <!-- Scrollable Mobile Viewport -->
+              <main class="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-3.5 pt-3.5 pb-6">
+                ${renderActiveScreen(false)}
+              </main>
+
+              <!-- Mobile Bottom Navigation -->
+              <nav class="bg-white border-t border-[#EAEEF0] px-1 pt-2 pb-5 grid grid-cols-5 shrink-0 z-20">
+                ${navItems.map(item => {
+                  const active = state.activeRoute === item.id;
+                  return `
+                    <button onclick="navigateTo('${item.id}')" class="flex flex-col items-center justify-center gap-1 min-w-0 px-0.5">
+                      <div class="w-11 h-7 rounded-full flex items-center justify-center transition-colors ${active ? 'bg-[#E8F5EE] text-[#167B50]' : 'text-[#5C6F66]'}">
+                        <i data-lucide="${item.icon}" class="w-[17px] h-[17px]"></i>
+                      </div>
+                      <span class="text-[10px] truncate max-w-full ${active ? 'font-bold text-[#167B50]' : 'font-medium text-[#5C6F66]'}">${item.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </nav>
+
+              <div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-32 h-1 bg-[#263B32] rounded-full opacity-80 pointer-events-none z-30"></div>
+
+              <!-- In-Screen Mobile Notification Bottom Sheet -->
+              ${state.showNotifSheet ? `
+                <div class="absolute inset-0 z-50 flex flex-col justify-end">
+                  <div onclick="toggleNotifSheet(false)" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]"></div>
+                  <div class="relative bg-white rounded-t-[26px] w-full max-h-[82%] flex flex-col shadow-2xl z-10 overflow-hidden">
+                    <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mt-3 mb-2 shrink-0"></div>
+
+                    <div class="px-4 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+                      <h3 class="font-bold text-[15px] text-[#263B32] truncate">Notifications</h3>
+                      <button onclick="toggleNotifSheet(false)" class="text-xs font-semibold text-[#5C6F66] hover:text-[#263B32] px-2 py-1 shrink-0">Close</button>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 divide-y divide-[#EAEEF0]">
+                      ${state.notifications.map(n => `
+                        <div class="py-3 first:pt-0 last:pb-0 flex items-start gap-2.5 min-w-0">
+                          <div class="w-8 h-8 rounded-full bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                          </div>
+                          <div class="min-w-0 flex-1">
+                            <p class="text-[12.5px] font-bold text-[#263B32] truncate">${n.title}</p>
+                            <p class="text-[11.5px] text-[#5C6F66] mt-0.5 break-words">${n.body}</p>
+                            <p class="text-[10.5px] text-[#5C6F66]/75 mt-1">${n.time}</p>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <div class="px-4 pt-3 pb-5 border-t border-[#EAEEF0] bg-white shrink-0">
+                      <button onclick="toggleNotifSheet(false)" class="w-full py-3 rounded-2xl bg-[#167B50] text-white text-xs font-semibold">Done</button>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- In-Screen Mobile Bottom Sheet Modal -->
+              ${state.activeModalHtml ? `
+                <div class="absolute inset-0 z-50 flex flex-col justify-end">
+                  <div onclick="closeGlobalModal()" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]"></div>
+                  <div class="relative bg-white rounded-t-[26px] w-full max-h-[85%] flex flex-col shadow-2xl z-10 overflow-hidden">
+                    <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mt-3 shrink-0"></div>
+                    ${state.activeModalHtml}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- In-Screen Bottom Toast -->
+              ${state.toastMessage ? `
+                <div class="absolute bottom-24 left-3 right-3 z-50 flex justify-center pointer-events-none">
+                  <div class="bg-[#263B32] text-white text-[11px] font-semibold px-3.5 py-2 rounded-full shadow-lg flex items-center gap-2 max-w-full">
+                    <span class="w-2 h-2 rounded-full bg-[#10B981] shrink-0"></span>
+                    <span class="truncate">${state.toastMessage}</span>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        // Desktop Shell
+        const sidebarLinks = [
+          { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+          { id: 'fees', label: 'Fees', icon: 'credit-card' },
+          { id: 'transport', label: 'Transport', icon: 'bus' },
+          { id: 'events', label: 'Events & Gallery', icon: 'image' },
+          { id: 'timetable', label: 'Timetable', icon: 'clock' },
+          { id: 'attendance', label: 'Attendance', icon: 'calendar-check' },
+          { id: 'homework', label: 'Homework', icon: 'book-open-check' },
+          { id: 'academics', label: 'Academics', icon: 'award' },
+          { id: 'notices', label: 'Notices', icon: 'megaphone' },
+          { id: 'profile', label: 'Profile', icon: 'user' }
+        ];
+
+        stage.innerHTML = `
+          <div class="desktop-shell relative">
+            <!-- Left Sidebar -->
+            <aside class="w-60 lg:w-64 bg-white border-r border-[#EAEEF0] p-4 flex flex-col justify-between shrink-0 overflow-y-auto no-scrollbar">
+              <div>
+                <div onclick="navigateTo('dashboard')" class="flex items-center gap-2.5 px-2.5 py-2 mb-6 cursor-pointer">
+                  <div class="w-9 h-9 rounded-xl bg-[#167B50] flex items-center justify-center text-white shrink-0">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-bold text-[16px] text-[#263B32] leading-none truncate">Scholixia</p>
+                    <p class="text-[11px] text-[#5C6F66] mt-1 truncate">Student Portal</p>
+                  </div>
+                </div>
+
+                <nav class="space-y-1">
+                  ${sidebarLinks.map(link => {
+                    const active = state.activeRoute === link.id;
+                    return `
+                      <button onclick="navigateTo('${link.id}')" class="w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-[13.5px] transition-colors ${active ? 'bg-[#167B50] text-white font-semibold shadow-xs' : 'text-[#5C6F66] hover:bg-[#F5F7F6] hover:text-[#263B32] font-medium'}">
+                        <i data-lucide="${link.icon}" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">${link.label}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </nav>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#EBF7F0] border border-[#D5ECDF] mt-6">
+                <p class="text-[11.5px] font-bold text-[#167B50] leading-snug">${currentStudent().schoolName}</p>
+              </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <div class="flex-1 flex flex-col min-w-0 relative bg-[#F5F7F6]">
+              <header class="h-16 bg-white border-b border-[#EAEEF0] px-6 lg:px-8 flex items-center justify-between shrink-0 z-20">
+                <div class="min-w-0">
+                  <h1 class="font-bold text-[19px] text-[#263B32] leading-tight truncate">${state.activeRoute === 'dashboard' ? currentStudent().schoolName : titles[state.activeRoute]}</h1>
+                  <p class="text-[11.5px] text-[#5C6F66] mt-0.5 truncate">${currentStudent().currentDate}</p>
+                </div>
+
+                <div class="flex items-center gap-3 shrink-0">
+                  <button onclick="toggleNotifSheet(!state.showNotifSheet)" aria-label="Notifications" class="w-10 h-10 rounded-full border border-[#EAEEF0] bg-white flex items-center justify-center text-[#263B32] hover:bg-[#F5F7F6] relative transition-colors">
+                    <i data-lucide="bell" class="w-[18px] h-[18px]"></i>
+                    ${state.unreadNotifCount > 0 ? `<span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B] border-2 border-white absolute top-2 right-2"></span>` : ''}
+                  </button>
+                  <button onclick="openHeaderAccountSheet()" aria-label="Switch Student" class="w-10 h-10 rounded-full border border-[#D5ECDF] bg-[#167B50] hover:bg-[#116340] text-white font-bold text-xs flex items-center justify-center transition-colors shrink-0">
+                    ${currentStudent().initials}
+                  </button>
+                </div>
+              </header>
+
+              <main class="flex-1 overflow-y-auto px-6 lg:px-8 py-6">
+                <div class="max-w-[1360px] mx-auto">
+                  ${renderActiveScreen(true)}
+                </div>
+              </main>
+
+              <!-- Desktop Notification Popover -->
+              ${state.showNotifSheet ? `
+                <div class="fixed inset-0 z-40" onclick="toggleNotifSheet(false)"></div>
+                <div class="absolute top-16 right-6 lg:right-8 w-80 bg-white rounded-2xl shadow-2xl border border-[#EAEEF0] p-4 z-50">
+                  <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#EAEEF0]">
+                    <h3 class="font-bold text-sm text-[#263B32]">Notifications</h3>
+                    <button onclick="toggleNotifSheet(false)" class="text-xs font-semibold text-[#5C6F66] hover:text-[#263B32]">Close</button>
+                  </div>
+                  <div class="divide-y divide-[#EAEEF0]">
+                    ${state.notifications.map(n => `
+                      <div class="py-2.5 first:pt-0 last:pb-0">
+                        <p class="text-xs font-bold text-[#263B32]">${n.title}</p>
+                        <p class="text-[11.5px] text-[#5C6F66] mt-0.5 leading-snug">${n.body}</p>
+                        <p class="text-[10px] text-[#5C6F66]/75 mt-1">${n.time}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- Desktop Scoped Modal -->
+              ${state.activeModalHtml ? `
+                <div class="absolute inset-0 z-50 flex items-center justify-center p-6">
+                  <div onclick="closeGlobalModal()" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]"></div>
+                  <div class="relative bg-white rounded-3xl w-full max-w-lg max-h-[85%] flex flex-col shadow-2xl z-10 border border-[#EAEEF0] overflow-hidden">
+                    ${state.activeModalHtml}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- Desktop Scoped Bottom Toast -->
+              ${state.toastMessage ? `
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#263B32] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+                  <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                  <span>${state.toastMessage}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      const nextMain = stage ? stage.querySelector('main') : null;
+      if (nextMain && savedMainScrollTop > 0) {
+        nextMain.scrollTop = savedMainScrollTop;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      const nextViewport = window.innerWidth >= 768 ? 'desktop' : 'mobile';
+      if (nextViewport !== state.viewport) {
+        render();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
