@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Scholixia — Teacher Portal Prototype</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Inter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            scholixia: {
+              primary: '#167B50',
+              dark: '#116340',
+              soft: '#E8F5EE',
+              mint: '#EBF7F0',
+              border: '#D5ECDF',
+              bg: '#F5F7F6',
+              forest: '#263B32',
+              muted: '#5C6F66'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #E9ECEA;
+      color: #263B32;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Realistic iPhone Frame for Mobile Preview */
+    .iphone-frame {
+      width: 100%;
+      max-width: 393px;
+      height: 824px;
+      max-height: calc(100vh - 84px);
+      background-color: #111827;
+      border-radius: 52px;
+      padding: 12px;
+      box-shadow:
+        0 28px 56px -14px rgba(15, 23, 42, 0.25),
+        0 0 0 2px #334155,
+        inset 0 0 3px 1px rgba(255, 255, 255, 0.14);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      margin: 0 auto;
+    }
+
+    .iphone-screen {
+      width: 100%;
+      height: 100%;
+      background-color: #F5F7F6;
+      border-radius: 40px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      width: 104px;
+      height: 28px;
+      background-color: #090D16;
+      border-radius: 9999px;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+    }
+
+    .dynamic-island::after {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #1e293b 35%, #0f172a 70%);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Full-bleed native experience on real phones (< 768px) */
+    @media (max-width: 767px) {
+      .iphone-frame {
+        max-width: 100% !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        background-color: #F5F7F6 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+      }
+      .iphone-screen {
+        border-radius: 0 !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+      }
+      .dynamic-island,
+      .ios-status-bar-el,
+      .home-indicator-bar {
+        display: none !important;
+      }
+    }
+
+    .mobile-bottom-nav {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+      .iphone-screen {
+        border-radius: 0 !important;
+      }
+      .dynamic-island,
+      .ios-status-bar-el,
+      .home-indicator-bar {
+        display: none !important;
+      }
+    }
+
+    /* Hide Scrollbars Cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Tactile Scholixia Card Surface */
+    .sx-card {
+      background: #FFFFFF;
+      border: 1px solid #EAEEF0;
+      border-radius: 20px;
+      box-shadow: 0 1px 2px rgba(38, 59, 50, 0.025);
+    }
+
+    /* Desktop Shell Window */
+    .desktop-shell {
+      width: 100%;
+      height: 100vh;
+      background: #F5F7F6;
+      overflow: hidden;
+      display: flex;
+      margin: 0;
+    }
+
+    /* Remove number input spinner arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Workspace Stage (Auto-responsive: Mobile on < 768px, Desktop on >= 768px) -->
+  <div id="stage-root" class="flex-1 flex flex-col overflow-x-hidden"></div>
+
+  <script>
+    // =========================================================================
+    // SCHOLIXIA TEACHER PORTAL — UNIFIED STATE & MOCK DATA
+    // =========================================================================
+    const state = {
+      viewport: window.innerWidth < 768 ? 'mobile' : 'desktop', // auto-detected from screen width
+      activeRoute: 'dashboard',  // 'dashboard' | 'timetable' | 'attendance' | 'homework' | 'exams' | 'classes' | 'announcements' | 'helpdesk' | 'leave' | 'others' | 'profile'
+      routeHistory: [],
+      checkinState: 'none',      // 'none' | 'in' | 'out'
+      checkinTime: '',
+      ttMode: 'daily',           // 'daily' | 'reassigned' | 'weekly'
+      ttDay: 'Sat',
+      attSec: '9-A',
+      attTab: 'roll',
+      attSynced9A: false,
+      hwFilter: 'all',
+      activeExamId: 'ex-1',
+      examCategory: 'internal', // 'internal' | 'external'
+      clsTab: '9-A',
+      annFilter: 'all',
+      helpdeskTab: 'parents',    // 'parents' | 'tickets'
+      leaveTab: 'leaves',
+      showNotifSheet: false,
+      activeModalHtml: null,
+      toastMessage: null,
+
+      teacher: {
+        initials: 'RS',
+        name: 'Rahul Sharma',
+        username: 'SCH-T-10245',
+        firstName: 'Rahul',
+        id: 'SCH-T-10245',
+        role: 'Senior Teacher • Mathematics',
+        homeroom: '9-A',
+        school: 'Greenwood Intl. Academy',
+        email: 'rahul.sharma@greenwood.edu.in',
+        phone: '+91 98154-77210',
+        emergency: '+91 98154-77299 (Spouse)',
+        date: 'Saturday, 12 Dec 2026'
+      },
+
+      notifications: [
+        { id: 1, title: 'Period 5 Cover Assigned (10-A)', body: 'Cover Science in Room 301 for Mr. Rajesh Verma (Medical Leave).', time: '14m ago', unread: true, route: 'timetable' },
+        { id: 2, title: '9-B Math Moved to Period 3', body: 'Afternoon Period 6 lecture shifted to 10:05 AM today.', time: '45m ago', unread: true, route: 'timetable' },
+        { id: 3, title: 'Homework Submissions Ready', body: '7 submissions waiting for review in Grade 10-A.', time: '1h ago', unread: false, route: 'homework' }
+      ],
+
+      reassigned: [
+        { id: 'reas-1', kind: 'Incoming Cover', subject: 'Science (Substitute)', cls: '10-A', room: 'Room 301', slot: 'Period 5 • 11:45 – 12:30', note: 'Covering for Mr. Rajesh Verma (Medical Leave)', ack: false },
+        { id: 'reas-2', kind: 'Rescheduled', subject: 'Mathematics', cls: '9-B', room: 'Room 204', slot: 'Period 3 • 10:05 – 10:50', note: 'Moved from Period 6 due to Inter-House Quiz', ack: true }
+      ],
+
+      timetable: {
+        Sat: [
+          { p: 'Homeroom', time: '08:00 – 08:25', subj: 'Morning Attendance', cls: '9-A', room: 'Room 201', status: 'Class Teacher' },
+          { p: 'Period 1', time: '08:30 – 09:15', subj: 'Mathematics', cls: '9-A', room: 'Room 201', status: 'Completed' },
+          { p: 'Period 3', time: '10:05 – 10:50', subj: 'Mathematics', cls: '9-B', room: 'Room 204', status: 'Reassigned' },
+          { p: 'Period 4', time: '10:55 – 11:40', subj: 'Applied Mathematics', cls: '10-A', room: 'Room 304', status: 'Now' },
+          { p: 'Period 5', time: '11:45 – 12:30', subj: 'Science (Cover)', cls: '10-A', room: 'Room 301', status: 'Reassigned' }
+        ],
+        Mon: [
+          { p: 'Homeroom', time: '08:00 – 08:25', subj: 'Morning Attendance', cls: '9-A', room: 'Room 201', status: 'Class Teacher' },
+          { p: 'Period 1', time: '08:30 – 09:15', subj: 'Mathematics', cls: '9-A', room: 'Room 201', status: 'Scheduled' },
+          { p: 'Period 3', time: '10:05 – 10:50', subj: 'Applied Mathematics', cls: '10-A', room: 'Room 304', status: 'Scheduled' }
+        ],
+        Tue: [
+          { p: 'Period 2', time: '09:15 – 10:00', subj: 'Applied Mathematics', cls: '10-A', room: 'Room 304', status: 'Scheduled' },
+          { p: 'Period 4', time: '10:55 – 11:40', subj: 'Mathematics', cls: '9-A', room: 'Room 201', status: 'Scheduled' }
+        ]
+      },
+
+      students: {
+        '9-A': [
+          { roll: '9A-01', name: 'Aarav Kulkarni', status: 'P', att: '96%', avg: 88, guardian: 'Suresh Kulkarni (+91 98110-40101)' },
+          { roll: '9A-02', name: 'Ananya Deshpande', status: 'P', att: '98%', avg: 94, guardian: 'Neha Deshpande (+91 98110-40102)' },
+          { roll: '9A-03', name: 'Rohan Malhotra', status: 'A', att: '89%', avg: 74, guardian: 'Deepak Malhotra (+91 98110-40103)' },
+          { roll: '9A-04', name: 'Ishita Verma', status: 'P', att: '95%', avg: 86, guardian: 'Alok Verma (+91 98110-40104)' },
+          { roll: '9A-05', name: 'Kabir Gill', status: 'L', att: '92%', avg: 79, guardian: 'Harpreet Gill (+91 98110-40105)' }
+        ],
+        '9-B': [
+          { roll: '9B-01', name: 'Advait Nair', status: 'P', att: '93%', avg: 81, guardian: 'Vinod Nair (+91 98112-50101)' },
+          { roll: '9B-02', name: 'Diya Bansal', status: 'P', att: '95%', avg: 85, guardian: 'Manoj Bansal (+91 98112-50102)' },
+          { roll: '9B-03', name: 'Nikhil Rao', status: 'A', att: '87%', avg: 69, guardian: 'Prakash Rao (+91 98112-50103)' }
+        ],
+        '10-A': [
+          { roll: '10A-01', name: 'Vivaan Singhania', status: 'P', att: '97%', avg: 92, guardian: 'Rajesh Singhania (+91 98115-60101)' },
+          { roll: '10A-02', name: 'Tara Menon', status: 'P', att: '99%', avg: 96, guardian: 'Sunita Menon (+91 98115-60102)' },
+          { roll: '10A-03', name: 'Kiara Sethi', status: 'A', att: '94%', avg: 85, guardian: 'Gaurav Sethi (+91 98115-60104)' }
+        ]
+      },
+
+      homework: [
+        { id: 'hw-1', cls: '9-A', subj: 'Mathematics', title: 'Polynomials & Remainder Theorem Set', desc: 'Solve Questions 1 to 10 neatly in your algebra notebook with verification steps.', pdf: 'Polynomials_Worksheet.pdf', due: 'Dec 14', done: 30, total: 36, pending: 6 },
+        { id: 'hw-2', cls: '10-A', subj: 'Applied Math', title: 'Quadratic Equations Case Studies', desc: 'Complete all 3 case-study word problems and show formula derivations.', pdf: 'Quadratic_Case_Studies.pdf', due: 'Dec 13', done: 34, total: 38, pending: 7 },
+        { id: 'hw-3', cls: '9-B', subj: 'Mathematics', title: 'Linear Equations Graphical Plotting', desc: 'Plot equations from Exercise 4.3 on graph sheets and attach in your file.', pdf: 'Graph_Plotting_Guide.pdf', due: 'Dec 10', done: 31, total: 34, pending: 5 }
+      ],
+
+      exams: {
+        'ex-1': {
+          title: 'Mid-Term Math • Grade 9-A',
+          type: 'internal',
+          max: 80,
+          submitted: false,
+          rows: [
+            { roll: '9A-01', name: 'Aarav Kulkarni', score: 71 },
+            { roll: '9A-02', name: 'Ananya Deshpande', score: 77 },
+            { roll: '9A-03', name: 'Rohan Malhotra', score: 52 },
+            { roll: '9A-04', name: 'Ishita Verma', score: 69 }
+          ]
+        },
+        'ex-2': {
+          title: 'Unit Test II • Applied Math 10-A',
+          type: 'internal',
+          max: 50,
+          submitted: false,
+          rows: [
+            { roll: '10A-01', name: 'Vivaan Singhania', score: 46 },
+            { roll: '10A-02', name: 'Tara Menon', score: 49 },
+            { roll: '10A-03', name: 'Kiara Sethi', score: 38 }
+          ]
+        },
+        'ex-ext-1': {
+          title: 'Practical Viva • Grade 9-A',
+          type: 'external',
+          max: 20,
+          submitted: false,
+          rows: [
+            { roll: '9A-01', name: 'Aarav Kulkarni', score: 18 },
+            { roll: '9A-02', name: 'Ananya Deshpande', score: 19 },
+            { roll: '9A-03', name: 'Rohan Malhotra', score: 15 },
+            { roll: '9A-04', name: 'Ishita Verma', score: 17 }
+          ]
+        },
+        'ex-ext-2': {
+          title: 'Practical Viva • Applied Math 10-A',
+          type: 'external',
+          max: 20,
+          submitted: false,
+          rows: [
+            { roll: '10A-01', name: 'Vivaan Singhania', score: 18 },
+            { roll: '10A-02', name: 'Tara Menon', score: 20 },
+            { roll: '10A-03', name: 'Kiara Sethi', score: 16 }
+          ]
+        }
+      },
+
+      announcements: [
+        { id: 'a1', cls: '9-A', title: 'Bring Geometry Box Tomorrow', body: 'Carry compass, ruler, and 2 graph sheets for Coordinate Geometry.', time: 'Today, 09:20 AM', seen: '31/36' },
+        { id: 'a2', cls: '10-A', title: 'Formula Revision Sheet Uploaded', body: 'Download the Quadratic & AP checklist before Monday.', time: 'Yesterday', seen: '35/38' }
+      ],
+
+      parentQueries: [
+        { id: 'PC-104', cls: '9-A', parent: 'Mr. Deepak Malhotra', student: 'Rohan (9A-03)', subject: 'Unit Test III Step-Marking', msg: 'Could you clarify the 2 marks deducted in Q6?', status: 'Open', reply: '' },
+        { id: 'PC-101', cls: '10-A', parent: 'Mr. Gaurav Sethi', student: 'Kiara (10A-04)', subject: 'Medical Leave Extension', msg: 'Requesting 2 extra days for Quadratic Case Studies.', status: 'Open', reply: '' }
+      ],
+
+      tickets: [
+        { id: 'HD-412', cat: 'Classroom IT', subject: 'Room 201 Smartboard Stylus Calibration', time: 'Today', status: 'In Progress' },
+        { id: 'HD-398', cat: 'Exam Cell', subject: 'Grade 9-A Grace Mark Policy', time: 'Dec 08', status: 'Resolved' }
+      ],
+
+      leaves: [
+        { id: 'LV-204', type: 'Casual Leave', dates: 'Dec 22 – Dec 23, 2026', status: 'Pending' },
+        { id: 'LV-198', type: 'Academic Duty', dates: 'Nov 28, 2026', status: 'Approved' }
+      ]
+    };
+
+    // =========================================================================
+    // NAVIGATION, TOAST & MODAL HELPERS
+    // =========================================================================
+    function navigateTo(route) {
+      if (route === state.activeRoute) return;
+      state.routeHistory.push(state.activeRoute);
+      state.activeRoute = route;
+      state.showNotifSheet = false;
+      state.activeModalHtml = null;
+      render();
+    }
+
+    function goBack() {
+      if (state.routeHistory.length > 0) {
+        state.activeRoute = state.routeHistory.pop();
+      } else {
+        state.activeRoute = 'dashboard';
+      }
+      render();
+    }
+
+    function toggleNotifSheet(open) {
+      state.showNotifSheet = open;
+      if (open) {
+        state.notifications.forEach(n => { n.unread = false; });
+      }
+      render();
+    }
+
+    function openModal(html) {
+      state.activeModalHtml = html;
+      render();
+    }
+
+    function closeModal() {
+      state.activeModalHtml = null;
+      render();
+    }
+
+    function showToast(msg) {
+      state.toastMessage = msg;
+      render();
+      clearTimeout(window._sxTeacherToast);
+      window._sxTeacherToast = setTimeout(() => {
+        state.toastMessage = null;
+        render();
+      }, 2400);
+    }
+
+    function requireCheckIn(actionLabel = 'perform this action') {
+      if (state.checkinState === 'in') return true;
+      const isOut = state.checkinState === 'out';
+      openModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <h3 class="font-bold text-[15px] text-[#263B32]">${isOut ? 'Shift Ended' : 'Check-In Required'}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="px-4 py-4 space-y-3 text-xs">
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
+            <p class="font-bold">${isOut ? 'Read-Only Mode' : 'Campus Check-In Pending'}</p>
+            <p class="mt-1 leading-relaxed">${isOut ? 'You have already checked out today.' : `Please check in on campus before you can ${actionLabel}.`}</p>
+          </div>
+        </div>
+        <div class="px-4 pt-2 pb-5 flex gap-2 shrink-0">
+          <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-[#EAEEF0] text-xs font-semibold text-[#5C6F66]">Close</button>
+          ${!isOut ? `<button onclick="openCheckInModal()" class="flex-1 py-2.5 rounded-xl bg-[#167B50] text-white text-xs font-semibold">Check In Now</button>` : ''}
+        </div>
+      `);
+      return false;
+    }
+
+    // =========================================================================
+    // CHECK-IN & LOCATION VERIFICATION
+    // =========================================================================
+    function openCheckInModal() {
+      if (state.checkinState === 'in') {
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.checkinState = 'out';
+        state.checkinTime = nowStr;
+        closeModal();
+        showToast(`Checked out at ${nowStr}. Read-only mode active.`);
+        return;
+      }
+      if (state.checkinState === 'out') {
+        showToast('Shift already completed for today.');
+        return;
+      }
+      openModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <h3 class="font-bold text-[15px] text-[#263B32]">Verify Campus Location</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="px-4 py-4 space-y-3 text-xs">
+          <div id="loc-card" class="p-3.5 rounded-2xl bg-[#EBF7F0] border border-[#D5ECDF] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#167B50]">${state.teacher.school}</span>
+              <span id="loc-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#167B50] text-white">Within 150m</span>
+            </div>
+            <p id="loc-msg" class="text-[11px] text-[#5C6F66]">Campus geofence verified. Ready to check in.</p>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-[#5C6F66]">Demo GPS:</span>
+            <div class="inline-flex bg-[#F5F7F6] p-0.5 rounded-lg border border-[#EAEEF0] text-[10.5px] font-semibold">
+              <button type="button" id="sim-in" onclick="setSimLoc(true)" class="px-2.5 py-1 rounded-md bg-[#167B50] text-white">At School</button>
+              <button type="button" id="sim-out" onclick="setSimLoc(false)" class="px-2.5 py-1 rounded-md text-[#5C6F66]">Outside</button>
+            </div>
+          </div>
+        </div>
+        <div class="px-4 pt-2 pb-5 flex gap-2 shrink-0">
+          <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-[#EAEEF0] text-xs font-semibold text-[#5C6F66]">Cancel</button>
+          <button id="loc-confirm-btn" onclick="completeCheckIn()" class="flex-1 py-2.5 rounded-xl bg-[#167B50] text-white text-xs font-semibold">Confirm Check-In</button>
+        </div>
+      `);
+    }
+
+    function setSimLoc(inside) {
+      const card = document.getElementById('loc-card');
+      const badge = document.getElementById('loc-badge');
+      const msg = document.getElementById('loc-msg');
+      const btn = document.getElementById('loc-confirm-btn');
+      const bIn = document.getElementById('sim-in');
+      const bOut = document.getElementById('sim-out');
+      if (!card || !btn) return;
+      if (inside) {
+        card.className = 'p-3.5 rounded-2xl bg-[#EBF7F0] border border-[#D5ECDF] space-y-1.5';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#167B50] text-white';
+        badge.textContent = 'Within 150m';
+        msg.textContent = 'Campus geofence verified. Ready to check in.';
+        btn.disabled = false;
+        btn.textContent = 'Confirm Check-In';
+        btn.className = 'flex-1 py-2.5 rounded-xl bg-[#167B50] text-white text-xs font-semibold';
+        bIn.className = 'px-2.5 py-1 rounded-md bg-[#167B50] text-white';
+        bOut.className = 'px-2.5 py-1 rounded-md text-[#5C6F66]';
+      } else {
+        card.className = 'p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white';
+        badge.textContent = 'Out of Campus';
+        msg.textContent = 'Reach the school first. You are outside the 150m perimeter.';
+        btn.disabled = true;
+        btn.textContent = 'Reach the school first';
+        btn.className = 'flex-1 py-2.5 rounded-xl bg-rose-200 text-rose-800 text-xs font-semibold cursor-not-allowed';
+        bIn.className = 'px-2.5 py-1 rounded-md text-[#5C6F66]';
+        bOut.className = 'px-2.5 py-1 rounded-md bg-rose-600 text-white';
+      }
+    }
+
+    function completeCheckIn() {
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.checkinState = 'in';
+      state.checkinTime = nowStr;
+      closeModal();
+      showToast(`Checked in at ${nowStr}`);
+    }
+
+    // =========================================================================
+    // SCREEN RENDERERS
+    // =========================================================================
+    function renderDashboard(isDesktop) {
+      const isIn = state.checkinState === 'in';
+      const isOut = state.checkinState === 'out';
+      const checkinLabel = isIn ? `Checked In · ${state.checkinTime}` : isOut ? `Checked Out · ${state.checkinTime}` : 'Check-In Pending';
+      const checkinBtn = isIn ? 'Check Out' : isOut ? 'Done' : 'Check In';
+
+      return `
+        <div class="${isDesktop ? 'space-y-5' : 'space-y-4 pb-4'}">
+          <!-- Check-In & Faculty Banner -->
+          <section class="sx-card p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[11px] font-semibold text-[#5C6F66]">${state.teacher.date}</p>
+              <h2 class="text-[16px] font-bold text-[#263B32] mt-0.5 truncate">Good morning, ${state.teacher.firstName}!</h2>
+              <p class="text-[11.5px] font-semibold mt-0.5 ${isIn ? 'text-[#167B50]' : 'text-amber-700'}">${checkinLabel}</p>
+            </div>
+            <button onclick="openCheckInModal()" ${isOut ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 ${isIn ? 'bg-[#263B32] text-white' : isOut ? 'bg-[#EAEEF0] text-[#5C6F66]' : 'bg-[#167B50] text-white'}">
+              ${checkinBtn}
+            </button>
+          </section>
+
+          <!-- Key Action Cards -->
+          <div class="grid ${isDesktop ? 'grid-cols-4' : 'grid-cols-2'} gap-3">
+            <button onclick="state.attSec='9-A'; navigateTo('attendance');" class="sx-card p-3.5 text-left hover:border-[#167B50]/40 transition-colors">
+              <div class="w-9 h-9 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center"><i data-lucide="check-square" class="w-4 h-4"></i></div>
+              <p class="text-[13px] font-bold text-[#263B32] mt-2.5">9-A Attendance</p>
+              <p class="text-[11px] ${state.attSynced9A ? 'text-[#167B50]' : 'text-amber-700'} font-semibold mt-0.5">${state.attSynced9A ? 'Synced ✓' : 'Pending Today'}</p>
+            </button>
+            <button onclick="state.ttMode='reassigned'; navigateTo('timetable');" class="sx-card p-3.5 text-left hover:border-[#167B50]/40 transition-colors">
+              <div class="w-9 h-9 rounded-xl bg-[#F5F7F6] text-[#263B32] border border-[#EAEEF0] flex items-center justify-center"><i data-lucide="repeat" class="w-4 h-4"></i></div>
+              <p class="text-[13px] font-bold text-[#263B32] mt-2.5">Reassigned (${state.reassigned.length})</p>
+              <p class="text-[11px] text-[#5C6F66] mt-0.5">1 Cover · 1 Shifted</p>
+            </button>
+            <button onclick="navigateTo('homework')" class="sx-card p-3.5 text-left hover:border-[#167B50]/40 transition-colors">
+              <div class="w-9 h-9 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center"><i data-lucide="book-open-check" class="w-4 h-4"></i></div>
+              <p class="text-[13px] font-bold text-[#263B32] mt-2.5">Homework (${state.homework.length})</p>
+              <p class="text-[11px] text-[#5C6F66] mt-0.5">9-A, 9-B, 10-A</p>
+            </button>
+            <button onclick="navigateTo('exams')" class="sx-card p-3.5 text-left hover:border-[#167B50]/40 transition-colors">
+              <div class="w-9 h-9 rounded-xl bg-[#F5F7F6] text-[#263B32] border border-[#EAEEF0] flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></div>
+              <p class="text-[13px] font-bold text-[#263B32] mt-2.5">Exams & Marks</p>
+              <p class="text-[11px] text-[#5C6F66] mt-0.5">Internal & External</p>
+            </button>
+          </div>
+
+          <!-- Up Next Schedule -->
+          <section class="sx-card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-[14px] font-bold text-[#263B32]">Up Next Today</h3>
+              <button onclick="state.ttMode='daily'; navigateTo('timetable');" class="text-xs font-semibold text-[#167B50]">Full Schedule →</button>
+            </div>
+            <div class="divide-y divide-[#EAEEF0]">
+              ${state.timetable.Sat.slice(2, 5).map(s => `
+                <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-[13px] font-bold text-[#263B32] truncate">${s.subj} · ${s.cls}</p>
+                    <p class="text-[11px] text-[#5C6F66]">${s.time} · ${s.room}</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold shrink-0 ${s.status === 'Now' ? 'bg-[#167B50] text-white' : 'bg-[#F5F7F6] text-[#5C6F66]'}">${s.status}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function ackReassigned(id) {
+      if (!requireCheckIn('acknowledge reassigned lectures')) return;
+      const item = state.reassigned.find(r => r.id === id);
+      if (item) {
+        item.ack = true;
+        showToast(`Acknowledged ${item.subject}`);
+      }
+    }
+
+    function renderTimetableScreen(isDesktop) {
+      const days = Object.keys(state.timetable);
+      return `
+        <div class="space-y-3.5">
+          <div class="bg-[#ECEFED] p-1 rounded-2xl grid grid-cols-3 gap-1 max-w-sm">
+            ${['daily', 'reassigned', 'weekly'].map(m => `
+              <button onclick="state.ttMode='${m}'; render();" class="py-2 rounded-xl text-xs font-semibold capitalize ${state.ttMode === m ? 'bg-white text-[#263B32] shadow-xs' : 'text-[#5C6F66]'}">${m === 'reassigned' ? `Reassigned (${state.reassigned.length})` : m}</button>
+            `).join('')}
+          </div>
+
+          ${state.ttMode === 'daily' ? `
+            <div class="flex gap-1.5">
+              ${days.map(d => `<button onclick="state.ttDay='${d}'; render();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${state.ttDay === d ? 'bg-[#263B32] text-white border-[#263B32]' : 'bg-white text-[#5C6F66] border-[#EAEEF0]'}">${d}</button>`).join('')}
+            </div>
+            <div class="space-y-2.5">
+              ${(state.timetable[state.ttDay] || []).map(s => `
+                <div class="sx-card p-3.5 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] font-bold text-[#167B50]">${s.p} · ${s.time}</p>
+                    <p class="text-[13px] font-bold text-[#263B32] mt-0.5">${s.subj} · Grade ${s.cls}</p>
+                    <p class="text-[11px] text-[#5C6F66]">${s.room}</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold ${s.status === 'Now' ? 'bg-[#167B50] text-white' : 'bg-[#F5F7F6] text-[#5C6F66]'}">${s.status}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : state.ttMode === 'reassigned' ? `
+            <div class="space-y-2.5">
+              ${state.reassigned.map(r => `
+                <div class="sx-card p-4 space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5EE] text-[#167B50]">${r.kind}</span>
+                    <span class="text-[11px] text-[#5C6F66] font-semibold">${r.room}</span>
+                  </div>
+                  <p class="text-[13.5px] font-bold text-[#263B32]">${r.subject} · ${r.cls}</p>
+                  <p class="text-xs text-[#5C6F66]">${r.slot} — ${r.note}</p>
+                  <div class="flex justify-end">
+                    ${r.ack ? `<span class="text-xs font-bold text-[#167B50]">Acknowledged ✓</span>` : `<button onclick="ackReassigned('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-[#167B50] text-white text-xs font-bold">Acknowledge</button>`}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="${isDesktop ? 'grid grid-cols-3 gap-4' : 'space-y-2.5'}">
+              ${days.map(d => `
+                <div class="sx-card p-3.5 space-y-2">
+                  <p class="text-xs font-bold text-[#263B32]">${d}</p>
+                  ${state.timetable[d].map(s => `<div class="p-2 rounded-xl bg-[#F5F7F6] text-[11px] flex justify-between"><span class="font-semibold text-[#263B32]">${s.p}: ${s.subj}</span><span class="text-[#5C6F66]">${s.cls}</span></div>`).join('')}
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function setAttStatus(roll, status) {
+      if (!requireCheckIn('mark attendance')) return;
+      if (state.attSec === '9-A' && state.attSynced9A) {
+        showToast('Submitted attendance is locked and cannot be changed.');
+        return;
+      }
+      const st = (state.students[state.attSec] || []).find(s => s.roll === roll);
+      if (st) {
+        st.status = status;
+        render();
+      }
+    }
+
+    function openAttSubmitModal() {
+      if (!requireCheckIn('submit attendance')) return;
+      if (state.attSynced9A) return;
+      const list = state.students['9-A'] || [];
+      const p = list.filter(s => s.status === 'P').length;
+      const a = list.filter(s => s.status === 'A').length;
+      const l = list.filter(s => s.status === 'L').length;
+      openModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <h3 class="font-bold text-[15px] text-[#263B32]">Review 9-A Attendance</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="px-4 py-4 space-y-3 text-xs">
+          <p class="text-[#5C6F66]">Please review the morning roll before locking and syncing:</p>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-3 rounded-2xl bg-[#E8F5EE] text-[#167B50] font-bold"><p class="text-lg">${p}</p><p class="text-[10.5px]">Present</p></div>
+            <div class="p-3 rounded-2xl bg-rose-50 text-rose-700 font-bold"><p class="text-lg">${a}</p><p class="text-[10.5px]">Absent</p></div>
+            <div class="p-3 rounded-2xl bg-amber-50 text-amber-700 font-bold"><p class="text-lg">${l}</p><p class="text-[10.5px]">Leave</p></div>
+          </div>
+        </div>
+        <div class="px-4 pt-2 pb-5 flex gap-2 shrink-0">
+          <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-[#EAEEF0] text-xs font-semibold text-[#5C6F66]">Review Again</button>
+          <button onclick="confirmAttSubmit()" class="flex-1 py-2.5 rounded-xl bg-[#167B50] text-white text-xs font-bold">Confirm & Sync</button>
+        </div>
+      `);
+    }
+
+    function confirmAttSubmit() {
+      state.attSynced9A = true;
+      closeModal();
+      showToast('9-A Morning Attendance synced & locked ✓');
+    }
+
+    function renderAttendanceScreen() {
+      const isCT = state.attSec === '9-A';
+      const locked = !isCT || state.attSynced9A;
+      const list = state.students[state.attSec] || [];
+
+      return `
+        <div class="space-y-3.5">
+          <div class="grid grid-cols-3 gap-2 max-w-sm">
+            ${['9-A', '9-B', '10-A'].map(sec => `
+              <button onclick="state.attSec='${sec}'; render();" class="py-2.5 rounded-xl text-xs font-bold border ${state.attSec === sec ? 'bg-[#263B32] text-white border-[#263B32]' : 'bg-white text-[#263B32] border-[#EAEEF0]'}">${sec}${sec === '9-A' ? ' • CT' : ' • Sync'}</button>
+            `).join('')}
+          </div>
+
+          <div class="p-3 rounded-2xl text-xs ${isCT ? (state.attSynced9A ? 'bg-[#EBF7F0] border border-[#D5ECDF] text-[#167B50]' : 'bg-[#F5F7F6] border border-[#EAEEF0] text-[#263B32]') : 'bg-[#F5F7F6] border border-[#EAEEF0] text-[#5C6F66]'}">
+            ${isCT ? (state.attSynced9A ? '<strong>Synced & Locked:</strong> Morning roll submitted for Grade 9-A.' : '<strong>Homeroom Teacher (9-A):</strong> Mark attendance and tap Submit to review & lock.') : '<strong>Synced Read-Only:</strong> Morning attendance is managed by the assigned Class Teacher.'}
+          </div>
+
+          <div class="space-y-2">
+            ${list.map(st => `
+              <div class="sx-card p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[10.5px] font-mono text-[#5C6F66]">${st.roll}</p>
+                  <p class="text-[13px] font-bold text-[#263B32] truncate">${st.name}</p>
+                </div>
+                ${locked ? `
+                  <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold border ${st.status === 'P' ? 'bg-[#E8F5EE] text-[#167B50] border-[#D5ECDF]' : st.status === 'A' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">${st.status === 'P' ? 'Present' : st.status === 'A' ? 'Absent' : 'Leave'} (Synced)</span>
+                ` : `
+                  <div class="flex gap-1.5">
+                    ${['P', 'A', 'L'].map(c => `
+                      <button onclick="setAttStatus('${st.roll}','${c}')" class="w-9 h-9 rounded-xl text-xs font-bold border ${st.status === c ? (c === 'P' ? 'bg-[#167B50] text-white border-[#167B50]' : c === 'A' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500') : 'bg-[#F5F7F6] text-[#5C6F66] border-[#EAEEF0]'}">${c}</button>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            `).join('')}
+          </div>
+
+          ${isCT ? `
+            <button onclick="openAttSubmitModal()" ${state.attSynced9A ? 'disabled' : ''} class="w-full py-3 rounded-2xl text-xs font-bold ${state.attSynced9A ? 'bg-[#EAEEF0] text-[#5C6F66] cursor-not-allowed' : 'bg-[#167B50] hover:bg-[#116340] text-white'}">
+              ${state.attSynced9A ? 'Attendance Synced & Locked ✓' : 'Submit & Sync 9-A Attendance'}
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function openCreateHwModal() {
+      if (!requireCheckIn('assign homework')) return;
+      openModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <h3 class="font-bold text-[15px] text-[#263B32]">Assign Homework</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="saveNewHw(event)" class="p-4 space-y-3 text-xs overflow-y-auto">
+          <input id="hw-title" required type="text" placeholder="Heading / Title" class="w-full px-3 py-2.5 rounded-xl border border-[#EAEEF0] focus:outline-none focus:border-[#167B50]" />
+          <textarea id="hw-desc" rows="3" placeholder="Explanation / Instructions for students..." class="w-full px-3 py-2.5 rounded-xl border border-[#EAEEF0] focus:outline-none focus:border-[#167B50]"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="hw-cls" class="px-3 py-2.5 rounded-xl border border-[#EAEEF0] bg-white font-semibold">
+              <option value="9-A">Grade 9-A</option>
+              <option value="9-B">Grade 9-B</option>
+              <option value="10-A">Grade 10-A</option>
+            </select>
+            <input id="hw-due" type="date" value="2026-12-24" class="px-3 py-2.5 rounded-xl border border-[#EAEEF0]" />
+          </div>
+          <label class="flex items-center justify-between p-2.5 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F5F7F6] cursor-pointer">
+            <span id="hw-pdf-label" class="text-[#5C6F66] truncate">Attach PDF (Optional)</span>
+            <input id="hw-pdf" type="file" accept=".pdf" class="hidden" onchange="const f=this.files[0]; document.getElementById('hw-pdf-label').textContent = f ? f.name : 'Attach PDF (Optional)';" />
+            <span class="font-bold text-[#167B50] shrink-0">Browse</span>
+          </label>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#167B50] text-white font-bold">Publish Homework</button>
+        </form>
+      `);
+    }
+
+    function saveNewHw(e) {
+      e.preventDefault();
+      const title = document.getElementById('hw-title').value.trim();
+      const desc = document.getElementById('hw-desc').value.trim() || 'Complete the assigned questions in your notebook.';
+      const cls = document.getElementById('hw-cls').value;
+      const due = document.getElementById('hw-due').value;
+      const pdfInput = document.getElementById('hw-pdf');
+      const pdf = pdfInput && pdfInput.files && pdfInput.files[0] ? pdfInput.files[0].name : '';
+      state.homework.unshift({ id: 'hw-' + Date.now(), cls, subj: 'Mathematics', title, desc, pdf, due, done: 0, total: cls === '10-A' ? 38 : cls === '9-A' ? 36 : 34, pending: 0 });
+      closeModal();
+      showToast(`Homework published to Grade ${cls}`);
+    }
+
+    function renderHomeworkScreen(isDesktop) {
+      const list = state.homework.filter(h => state.hwFilter === 'all' || h.cls === state.hwFilter);
+      return `
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+              ${['all', '9-A', '9-B', '10-A'].map(f => `<button onclick="state.hwFilter='${f}'; render();" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${state.hwFilter === f ? 'bg-[#263B32] text-white border-[#263B32]' : 'bg-white text-[#5C6F66] border-[#EAEEF0]'}">${f === 'all' ? 'All' : f}</button>`).join('')}
+            </div>
+            <button onclick="openCreateHwModal()" class="px-3.5 py-2 rounded-xl bg-[#167B50] text-white text-xs font-bold shrink-0">+ Assign</button>
+          </div>
+          <div class="${isDesktop ? 'grid grid-cols-2 gap-4' : 'space-y-2.5'}">
+            ${list.map(h => {
+              const pct = h.total ? Math.round((h.done / h.total) * 100) : 0;
+              return `
+                <div class="sx-card p-4 space-y-2">
+                  <div class="flex items-center justify-between text-[11px] font-bold">
+                    <span class="px-2 py-0.5 rounded-md bg-[#E8F5EE] text-[#167B50]">Grade ${h.cls} · ${h.subj}</span>
+                    <span class="text-[#5C6F66]">Due ${h.due}</span>
+                  </div>
+                  <p class="text-[13.5px] font-bold text-[#263B32]">${h.title}</p>
+                  <p class="text-xs text-[#5C6F66] leading-relaxed">${h.desc}</p>
+                  ${h.pdf ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5F7F6] border border-[#EAEEF0] text-[11px] font-semibold text-[#263B32]"><i data-lucide="file-text" class="w-3.5 h-3.5 text-[#167B50]"></i>${h.pdf}</div>` : ''}
+                  <p class="text-[11px] text-[#5C6F66] pt-1 border-t border-[#EAEEF0]">${h.done}/${h.total} submitted (${pct}%)</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function gradeFromPct(pct) {
+      if (pct >= 91) return 'A1';
+      if (pct >= 81) return 'A2';
+      if (pct >= 71) return 'B1';
+      if (pct >= 61) return 'B2';
+      if (pct >= 40) return 'C';
+      return 'D';
+    }
+
+    function setExamCategory(cat) {
+      state.examCategory = cat;
+      const match = Object.entries(state.exams).find(([, ex]) => ex.type === cat);
+      if (match) state.activeExamId = match[0];
+      render();
+    }
+
+    function adjMark(idx, delta) {
+      if (!requireCheckIn('edit marks')) return;
+      const ex = state.exams[state.activeExamId];
+      if (!ex || ex.submitted) return;
+      ex.rows[idx].score = Math.max(0, Math.min(ex.max, Number(ex.rows[idx].score || 0) + delta));
+      render();
+    }
+
+    function setMarkDirect(idx, rawVal) {
+      if (!requireCheckIn('edit marks')) return;
+      const ex = state.exams[state.activeExamId];
+      if (!ex || ex.submitted) return;
+      let val = parseInt(rawVal, 10);
+      if (isNaN(val)) val = 0;
+      ex.rows[idx].score = Math.max(0, Math.min(ex.max, val));
+      render();
+    }
+
+    function renderExamsScreen() {
+      const filtered = Object.entries(state.exams).filter(([, ex]) => ex.type === state.examCategory);
+      if (!state.exams[state.activeExamId] || state.exams[state.activeExamId].type !== state.examCategory) {
+        if (filtered.length > 0) state.activeExamId = filtered[0][0];
+      }
+      const ex = state.exams[state.activeExamId];
+      if (!ex) return '';
+
+      return `
+        <div class="space-y-3.5">
+          <div class="bg-[#ECEFED] p-1 rounded-2xl grid grid-cols-2 gap-1 max-w-xs">
+            <button onclick="setExamCategory('internal')" class="py-2 rounded-xl text-xs font-bold ${state.examCategory === 'internal' ? 'bg-white text-[#263B32] shadow-xs' : 'text-[#5C6F66]'}">Internal</button>
+            <button onclick="setExamCategory('external')" class="py-2 rounded-xl text-xs font-bold ${state.examCategory === 'external' ? 'bg-white text-[#263B32] shadow-xs' : 'text-[#5C6F66]'}">External</button>
+          </div>
+
+          <select onchange="state.activeExamId=this.value; render();" class="w-full max-w-md px-3 py-2.5 rounded-xl bg-white border border-[#EAEEF0] text-xs font-bold text-[#263B32]">
+            ${filtered.map(([id, item]) => `<option value="${id}" ${id === state.activeExamId ? 'selected' : ''}>${item.title} (Max ${item.max})</option>`).join('')}
+          </select>
+
+          <div class="space-y-2">
+            ${ex.rows.map((r, idx) => {
+              const g = gradeFromPct((r.score / ex.max) * 100);
+              return `
+                <div class="sx-card p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-[10.5px] font-mono text-[#5C6F66]">${r.roll}</p>
+                    <p class="text-[13px] font-bold text-[#263B32] truncate">${r.name}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="adjMark(${idx}, -1)" ${ex.submitted ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-[#F5F7F6] border border-[#EAEEF0] font-bold">−</button>
+                    <input type="number" inputmode="numeric" min="0" max="${ex.max}" value="${r.score}" ${ex.submitted ? 'disabled' : ''} onchange="setMarkDirect(${idx}, this.value)" class="w-12 h-8 text-center rounded-lg border border-[#EAEEF0] text-xs font-bold text-[#263B32] focus:outline-none focus:border-[#167B50]" />
+                    <span class="text-[11px] text-[#5C6F66]">/${ex.max}</span>
+                    <button onclick="adjMark(${idx}, 1)" ${ex.submitted ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-[#F5F7F6] border border-[#EAEEF0] font-bold">+</button>
+                    <span class="w-8 h-8 rounded-lg bg-[#E8F5EE] text-[#167B50] font-bold text-xs flex items-center justify-center">${g}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <button onclick="if(requireCheckIn('submit marks')){ state.exams[state.activeExamId].submitted=true; showToast('Marks submitted & locked ✓'); }" ${ex.submitted ? 'disabled' : ''} class="w-full max-w-md py-3 rounded-2xl text-xs font-bold ${ex.submitted ? 'bg-[#EAEEF0] text-[#5C6F66]' : 'bg-[#167B50] text-white'}">
+            ${ex.submitted ? 'Submitted & Locked ✓' : 'Submit Marks'}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderClassesScreen(isDesktop) {
+      const list = state.students[state.clsTab] || [];
+      return `
+        <div class="space-y-3.5">
+          <div class="grid grid-cols-3 gap-2 max-w-sm">
+            ${['9-A', '9-B', '10-A'].map(c => `<button onclick="state.clsTab='${c}'; render();" class="py-2 rounded-xl text-xs font-bold border ${state.clsTab === c ? 'bg-[#263B32] text-white border-[#263B32]' : 'bg-white text-[#263B32] border-[#EAEEF0]'}">${c}${c === '9-A' ? ' • CT' : ''}</button>`).join('')}
+          </div>
+          <div class="${isDesktop ? 'grid grid-cols-3 gap-3' : 'space-y-2'}">
+            ${list.map(st => `
+              <div class="sx-card p-3.5 space-y-1">
+                <div class="flex justify-between text-[11px] font-bold">
+                  <span class="font-mono text-[#5C6F66]">${st.roll}</span>
+                  <span class="text-[#167B50]">Att ${st.att}</span>
+                </div>
+                <p class="text-[13px] font-bold text-[#263B32]">${st.name}</p>
+                <p class="text-[11px] text-[#5C6F66]">Avg: ${st.avg}% · ${st.guardian}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openCreateAnnModal() {
+      if (!requireCheckIn('post announcements')) return;
+      openModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <h3 class="font-bold text-[15px] text-[#263B32]">New Announcement</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="event.preventDefault(); state.announcements.unshift({id:'a'+Date.now(), cls:document.getElementById('ann-c').value, title:document.getElementById('ann-t').value, body:document.getElementById('ann-b').value, time:'Just now', seen:'0/36'}); closeModal(); showToast('Announcement published');" class="p-4 space-y-3 text-xs">
+          <select id="ann-c" class="w-full px-3 py-2.5 rounded-xl border border-[#EAEEF0] bg-white font-semibold">
+            <option value="9-A">Grade 9-A</option>
+            <option value="9-B">Grade 9-B</option>
+            <option value="10-A">Grade 10-A</option>
+          </select>
+          <input id="ann-t" required placeholder="Title" class="w-full px-3 py-2.5 rounded-xl border border-[#EAEEF0]" />
+          <textarea id="ann-b" rows="3" required placeholder="Message..." class="w-full px-3 py-2.5 rounded-xl border border-[#EAEEF0]"></textarea>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#167B50] text-white font-bold">Publish</button>
+        </form>
+      `);
+    }
+
+    function renderAnnouncementsScreen() {
+      return `
+        <div class="space-y-3.5">
+          <div class="flex justify-end">
+            <button onclick="openCreateAnnModal()" class="px-3.5 py-2 rounded-xl bg-[#167B50] text-white text-xs font-bold">+ New Announcement</button>
+          </div>
+          <div class="space-y-2.5">
+            ${state.announcements.map(a => `
+              <div class="sx-card p-4 space-y-1.5">
+                <div class="flex justify-between text-[11px]">
+                  <span class="px-2 py-0.5 rounded-md bg-[#E8F5EE] text-[#167B50] font-bold">Grade ${a.cls}</span>
+                  <span class="text-[#5C6F66]">${a.time}</span>
+                </div>
+                <p class="text-[13.5px] font-bold text-[#263B32]">${a.title}</p>
+                <p class="text-xs text-[#5C6F66]">${a.body}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHelpdeskScreen() {
+      return `
+        <div class="space-y-3.5">
+          <div class="bg-[#ECEFED] p-1 rounded-2xl grid grid-cols-2 gap-1 max-w-xs">
+            <button onclick="state.helpdeskTab='parents'; render();" class="py-2 rounded-xl text-xs font-bold ${state.helpdeskTab === 'parents' ? 'bg-white text-[#263B32] shadow-xs' : 'text-[#5C6F66]'}">Parent Queries</button>
+            <button onclick="state.helpdeskTab='tickets'; render();" class="py-2 rounded-xl text-xs font-bold ${state.helpdeskTab === 'tickets' ? 'bg-white text-[#263B32] shadow-xs' : 'text-[#5C6F66]'}">Tickets</button>
+          </div>
+          ${state.helpdeskTab === 'parents' ? `
+            <div class="space-y-2.5">
+              ${state.parentQueries.map(q => `
+                <div class="sx-card p-4 space-y-1.5">
+                  <div class="flex justify-between text-[11px] font-bold">
+                    <span class="text-[#167B50]">${q.parent} · ${q.cls}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#F5F7F6] text-[#5C6F66]">${q.status}</span>
+                  </div>
+                  <p class="text-[13px] font-bold text-[#263B32]">${q.subject}</p>
+                  <p class="text-xs text-[#5C6F66]">${q.msg}</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${state.tickets.map(t => `
+                <div class="sx-card p-4 flex justify-between items-center gap-2">
+                  <div>
+                    <p class="text-[10.5px] font-mono text-[#5C6F66]">${t.id} · ${t.cat}</p>
+                    <p class="text-[13px] font-bold text-[#263B32]">${t.subject}</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#E8F5EE] text-[#167B50]">${t.status}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openLeaveModal() {
+      if (!requireCheckIn('apply for leave')) return;
+      openModal(`
+        <div class="px-4 pt-3 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+          <h3 class="font-bold text-[15px] text-[#263B32]">Apply for Leave</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="submitLeave(event)" class="p-4 space-y-3 text-xs">
+          <select id="lv-type" class="w-full px-3 py-2.5 rounded-xl border border-[#EAEEF0] bg-white font-semibold">
+            <option value="Casual Leave">Casual Leave</option>
+            <option value="Medical Leave">Medical Leave</option>
+            <option value="Academic Duty">Academic Duty</option>
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="lv-start" type="date" value="2026-12-26" class="px-3 py-2.5 rounded-xl border border-[#EAEEF0]" />
+            <input id="lv-end" type="date" value="2026-12-26" class="px-3 py-2.5 rounded-xl border border-[#EAEEF0]" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#167B50] text-white font-bold">Submit Request</button>
+        </form>
+      `);
+    }
+
+    function submitLeave(e) {
+      e.preventDefault();
+      const type = document.getElementById('lv-type').value;
+      const start = document.getElementById('lv-start').value;
+      const end = document.getElementById('lv-end').value;
+      state.leaves.unshift({ id: 'LV-' + Math.floor(210 + Math.random() * 80), type, dates: `${start} to ${end}`, status: 'Pending' });
+      closeModal();
+      showToast('Leave request submitted');
+    }
+
+    function renderLeaveScreen() {
+      return `
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[14px] font-bold text-[#263B32]">My Leave Requests</h2>
+            <button onclick="openLeaveModal()" class="px-3.5 py-2 rounded-xl bg-[#167B50] text-white text-xs font-bold">+ Apply Leave</button>
+          </div>
+          <div class="space-y-2.5">
+            ${state.leaves.map(l => `
+              <div class="sx-card p-4 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-[13px] font-bold text-[#263B32]">${l.type} (${l.id})</p>
+                  <p class="text-[11px] text-[#5C6F66]">${l.dates}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold ${l.status === 'Approved' ? 'bg-[#E8F5EE] text-[#167B50]' : 'bg-amber-50 text-amber-700'}">${l.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOthersScreen() {
+      const items = [
+        { id: 'exams', label: 'Exams & Marks', sub: 'Internal & External marks entry', icon: 'award' },
+        { id: 'classes', label: 'My Classes', sub: '9-A, 9-B, 10-A rosters', icon: 'users' },
+        { id: 'announcements', label: 'Announcements', sub: 'Broadcast to classes', icon: 'megaphone' },
+        { id: 'helpdesk', label: 'Help Desk & Parents', sub: 'Queries & IT tickets', icon: 'life-buoy' },
+        { id: 'leave', label: 'Leave & Relief', sub: 'Apply & track leaves', icon: 'clock' },
+        { id: 'profile', label: 'My Profile', sub: `${state.teacher.username} · Contact info`, icon: 'user' }
+      ];
+      return `
+        <section class="sx-card divide-y divide-[#EAEEF0] overflow-hidden">
+          ${items.map(it => `
+            <button onclick="navigateTo('${it.id}')" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F5F7F6]">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0"><i data-lucide="${it.icon}" class="w-4 h-4"></i></div>
+                <div class="min-w-0">
+                  <p class="text-[13px] font-bold text-[#263B32]">${it.label}</p>
+                  <p class="text-[11px] text-[#5C6F66] truncate">${it.sub}</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#5C6F66] shrink-0"></i>
+            </button>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderProfileScreen() {
+      return `
+        <div class="sx-card p-4 space-y-4 max-w-lg">
+          <div class="flex items-center gap-3 pb-3 border-b border-[#EAEEF0]">
+            <div class="w-12 h-12 rounded-2xl bg-[#167B50] text-white font-bold text-[17px] flex items-center justify-center shrink-0">${state.teacher.initials}</div>
+            <div class="min-w-0">
+              <h2 class="text-[16px] font-bold text-[#263B32] truncate">${state.teacher.name}</h2>
+              <p class="text-xs text-[#5C6F66]">${state.teacher.role}</p>
+            </div>
+          </div>
+          <div class="divide-y divide-[#EAEEF0] text-xs">
+            <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66]">Username (ID)</span><span class="font-mono font-bold text-[#167B50]">${state.teacher.username}</span></div>
+            <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66]">School</span><span class="font-semibold text-[#263B32] text-right">${state.teacher.school}</span></div>
+            <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66]">Email</span><span class="font-semibold text-[#263B32] text-right">${state.teacher.email}</span></div>
+            <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66]">Phone</span><span class="font-semibold text-[#263B32] text-right">${state.teacher.phone}</span></div>
+            <div class="py-2.5 flex justify-between gap-2"><span class="text-[#5C6F66]">Emergency</span><span class="font-semibold text-[#263B32] text-right">${state.teacher.emergency}</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveScreen(isDesktop) {
+      switch (state.activeRoute) {
+        case 'dashboard': return renderDashboard(isDesktop);
+        case 'timetable': return renderTimetableScreen(isDesktop);
+        case 'attendance': return renderAttendanceScreen(isDesktop);
+        case 'homework': return renderHomeworkScreen(isDesktop);
+        case 'exams': return renderExamsScreen(isDesktop);
+        case 'classes': return renderClassesScreen(isDesktop);
+        case 'announcements': return renderAnnouncementsScreen(isDesktop);
+        case 'helpdesk': return renderHelpdeskScreen(isDesktop);
+        case 'leave': return renderLeaveScreen(isDesktop);
+        case 'others': return renderOthersScreen(isDesktop);
+        case 'profile': return renderProfileScreen(isDesktop);
+        default: return renderDashboard(isDesktop);
+      }
+    }
+
+    // =========================================================================
+    // MASTER RENDERER (AUTO MOBILE ON < 768px VS DESKTOP WORKSPACE >= 768px)
+    // =========================================================================
+    function render() {
+      const stage = document.getElementById('stage-root');
+      if (!stage) return;
+
+      const prevMain = stage.querySelector('main');
+      const savedScroll = prevMain ? prevMain.scrollTop : 0;
+
+      if (state.viewport === 'mobile') {
+        stage.className = 'flex-1 flex items-stretch justify-center p-0 overflow-x-hidden';
+      } else {
+        stage.className = 'flex-1 flex flex-col overflow-hidden p-0';
+      }
+
+      const titles = {
+        dashboard: 'Scholixia',
+        timetable: 'Schedule',
+        attendance: 'Attendance',
+        homework: 'Homework',
+        exams: 'Exams & Marks',
+        classes: 'My Classes',
+        announcements: 'Announcements',
+        helpdesk: 'Help Desk & Parents',
+        leave: 'Leave & Relief',
+        others: 'More Modules',
+        profile: 'My Profile'
+      };
+      const unreadCount = state.notifications.filter(n => n.unread).length;
+
+      if (state.viewport === 'mobile') {
+        const isRoot = state.activeRoute === 'dashboard';
+        const navItems = [
+          { id: 'dashboard', label: 'Home', icon: 'home' },
+          { id: 'timetable', label: 'Schedule', icon: 'calendar-days' },
+          { id: 'attendance', label: 'Attendance', icon: 'check-square' },
+          { id: 'homework', label: 'Homework', icon: 'book-open-check' },
+          { id: 'others', label: 'More', icon: 'layout-grid' }
+        ];
+
+        stage.innerHTML = `
+          <div class="iphone-frame">
+            <div class="iphone-screen">
+              <div class="dynamic-island"></div>
+
+              <!-- iOS Status Bar -->
+              <div class="ios-status-bar-el h-11 bg-white px-7 pt-2.5 flex items-center justify-between text-[13px] font-semibold text-[#263B32] shrink-0 z-30">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+                  <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                  <i data-lucide="battery-full" class="w-4 h-4"></i>
+                </div>
+              </div>
+
+              <!-- Mobile Header -->
+              <header class="bg-white border-b border-[#EAEEF0] px-4 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+                ${isRoot ? `
+                  <div onclick="navigateTo('dashboard')" class="flex items-center gap-2 cursor-pointer min-w-0">
+                    <div class="w-8 h-8 rounded-[10px] bg-[#167B50] flex items-center justify-center text-white shrink-0"><i data-lucide="layers" class="w-4 h-4"></i></div>
+                    <span class="font-bold text-[16px] text-[#263B32] truncate">Scholixia</span>
+                  </div>
+                ` : `
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <button onclick="goBack()" class="w-8 h-8 rounded-full border border-[#EAEEF0] bg-white flex items-center justify-center text-[#263B32] shrink-0"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                    <h1 class="font-bold text-[15.5px] text-[#263B32] truncate">${titles[state.activeRoute]}</h1>
+                  </div>
+                `}
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="toggleNotifSheet(!state.showNotifSheet)" class="w-8 h-8 rounded-full border border-[#EAEEF0] bg-white flex items-center justify-center text-[#263B32] relative">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    ${unreadCount ? `<span class="w-2 h-2 rounded-full bg-[#F59E0B] border border-white absolute top-1.5 right-1.5"></span>` : ''}
+                  </button>
+                  <button onclick="navigateTo('profile')" class="w-8 h-8 rounded-full bg-[#167B50] text-white font-bold text-[11px] flex items-center justify-center shrink-0">${state.teacher.initials}</button>
+                </div>
+              </header>
+
+              <!-- Scrollable Content -->
+              <main class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar px-3.5 pt-3.5 pb-6">
+                ${renderActiveScreen(false)}
+              </main>
+
+              <!-- Mobile Bottom Nav -->
+              <nav class="mobile-bottom-nav relative bg-white border-t border-[#EAEEF0] px-1 pt-2 grid grid-cols-5 shrink-0 z-30">
+                ${navItems.map(item => {
+                  const active = state.activeRoute === item.id || (item.id === 'others' && ['exams','classes','announcements','helpdesk','leave','profile'].includes(state.activeRoute));
+                  return `
+                    <button onclick="navigateTo('${item.id}')" class="flex flex-col items-center justify-center gap-1 min-w-0 px-0.5">
+                      <div class="w-11 h-7 rounded-full flex items-center justify-center ${active ? 'bg-[#E8F5EE] text-[#167B50]' : 'text-[#5C6F66]'}">
+                        <i data-lucide="${item.icon}" class="w-[17px] h-[17px]"></i>
+                      </div>
+                      <span class="text-[10px] truncate max-w-full ${active ? 'font-bold text-[#167B50]' : 'font-medium text-[#5C6F66]'}">${item.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </nav>
+
+              <div class="home-indicator-bar absolute bottom-1.5 left-1/2 -translate-x-1/2 w-32 h-1 bg-[#263B32] rounded-full opacity-80 pointer-events-none z-30"></div>
+
+              ${state.showNotifSheet ? `
+                <div class="absolute inset-0 z-50 flex flex-col justify-end">
+                  <div onclick="toggleNotifSheet(false)" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]"></div>
+                  <div class="relative bg-white rounded-t-[26px] w-full max-h-[82%] flex flex-col shadow-2xl z-10 overflow-hidden">
+                    <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mt-3 mb-2 shrink-0"></div>
+                    <div class="px-4 pb-2.5 border-b border-[#EAEEF0] flex items-center justify-between gap-2 shrink-0">
+                      <h3 class="font-bold text-[15px] text-[#263B32] truncate">Notifications</h3>
+                      <button onclick="toggleNotifSheet(false)" class="w-8 h-8 rounded-full bg-[#F5F7F6] text-[#5C6F66] hover:text-[#263B32] flex items-center justify-center shrink-0">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 divide-y divide-[#EAEEF0]">
+                      ${state.notifications.map(n => `
+                        <div onclick="toggleNotifSheet(false); navigateTo('${n.route}');" class="py-3 first:pt-0 last:pb-0 flex items-start gap-2.5 cursor-pointer hover:bg-[#F5F7F6]/60 rounded-xl px-1 transition-colors min-w-0">
+                          <div class="w-8 h-8 rounded-full bg-[#E8F5EE] text-[#167B50] flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="bell" class="w-4 h-4"></i>
+                          </div>
+                          <div class="min-w-0 flex-1">
+                            <p class="text-[12.5px] font-bold text-[#263B32] truncate">${n.title}</p>
+                            <p class="text-[11.5px] text-[#5C6F66] mt-0.5 leading-snug">${n.body}</p>
+                            <p class="text-[10.5px] text-[#5C6F66]/75 mt-1">${n.time}</p>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <div class="px-4 pt-3 pb-5 border-t border-[#EAEEF0] bg-white shrink-0">
+                      <button onclick="toggleNotifSheet(false)" class="w-full py-3 rounded-2xl bg-[#167B50] hover:bg-[#116340] text-white text-xs font-semibold">Done</button>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${state.activeModalHtml ? `
+                <div class="absolute inset-0 z-50 flex flex-col justify-end">
+                  <div onclick="closeModal()" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]"></div>
+                  <div class="relative bg-white rounded-t-[26px] w-full max-h-[85%] flex flex-col shadow-2xl z-10 overflow-hidden">
+                    <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mt-3 mb-1 shrink-0"></div>
+                    ${state.activeModalHtml}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${state.toastMessage ? `
+                <div class="absolute bottom-24 left-3 right-3 z-50 flex justify-center pointer-events-none">
+                  <div class="bg-[#263B32] text-white text-[11px] font-semibold px-3.5 py-2 rounded-full shadow-lg flex items-center gap-2 max-w-full">
+                    <span class="w-2 h-2 rounded-full bg-[#10B981] shrink-0"></span>
+                    <span class="truncate">${state.toastMessage}</span>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        const links = [
+          { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+          { id: 'timetable', label: 'Schedule', icon: 'calendar-days' },
+          { id: 'attendance', label: 'Attendance', icon: 'check-square' },
+          { id: 'homework', label: 'Homework', icon: 'book-open-check' },
+          { id: 'exams', label: 'Exams & Marks', icon: 'award' },
+          { id: 'classes', label: 'My Classes', icon: 'users' },
+          { id: 'announcements', label: 'Announcements', icon: 'megaphone' },
+          { id: 'helpdesk', label: 'Help Desk', icon: 'life-buoy' },
+          { id: 'leave', label: 'Leave & Relief', icon: 'clock' },
+          { id: 'profile', label: 'Profile', icon: 'user' }
+        ];
+
+        stage.innerHTML = `
+          <div class="desktop-shell relative">
+            <aside class="w-60 lg:w-64 bg-white border-r border-[#EAEEF0] p-4 flex flex-col justify-between shrink-0 overflow-y-auto no-scrollbar">
+              <div>
+                <div onclick="navigateTo('dashboard')" class="flex items-center gap-2.5 px-2.5 py-2 mb-6 cursor-pointer">
+                  <div class="w-9 h-9 rounded-xl bg-[#167B50] flex items-center justify-center text-white shrink-0"><i data-lucide="layers" class="w-5 h-5"></i></div>
+                  <div>
+                    <p class="font-bold text-[16px] text-[#263B32] leading-none">Scholixia</p>
+                    <p class="text-[11px] text-[#5C6F66] mt-1">Teacher Portal</p>
+                  </div>
+                </div>
+                <nav class="space-y-1">
+                  ${links.map(l => `
+                    <button onclick="navigateTo('${l.id}')" class="w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-[13.5px] ${state.activeRoute === l.id ? 'bg-[#167B50] text-white font-semibold' : 'text-[#5C6F66] hover:bg-[#F5F7F6] font-medium'}">
+                      <i data-lucide="${l.icon}" class="w-4 h-4 shrink-0"></i>
+                      <span class="truncate">${l.label}</span>
+                    </button>
+                  `).join('')}
+                </nav>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#EBF7F0] border border-[#D5ECDF] mt-6">
+                <p class="text-[11.5px] font-bold text-[#167B50]">${state.teacher.school}</p>
+              </div>
+            </aside>
+
+            <div class="flex-1 flex flex-col min-w-0 relative bg-[#F5F7F6]">
+              <header class="h-16 bg-white border-b border-[#EAEEF0] px-6 lg:px-8 flex items-center justify-between shrink-0">
+                <div>
+                  <h1 class="font-bold text-[19px] text-[#263B32]">${state.activeRoute === 'dashboard' ? state.teacher.school : titles[state.activeRoute]}</h1>
+                  <p class="text-[11.5px] text-[#5C6F66]">${state.teacher.date}</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button onclick="toggleNotifSheet(!state.showNotifSheet)" class="w-9 h-9 rounded-full border border-[#EAEEF0] bg-white flex items-center justify-center text-[#263B32] relative">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    ${unreadCount ? `<span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B] border-2 border-white absolute top-1.5 right-1.5"></span>` : ''}
+                  </button>
+                  <button onclick="navigateTo('profile')" class="w-9 h-9 rounded-full bg-[#167B50] text-white font-bold text-xs flex items-center justify-center">${state.teacher.initials}</button>
+                </div>
+              </header>
+
+              <main class="flex-1 overflow-y-auto px-6 lg:px-8 py-6">
+                <div class="max-w-[1280px] mx-auto">${renderActiveScreen(true)}</div>
+              </main>
+
+              ${state.showNotifSheet ? `
+                <div class="fixed inset-0 z-40" onclick="toggleNotifSheet(false)"></div>
+                <div class="absolute top-16 right-6 lg:right-8 w-80 bg-white rounded-2xl shadow-2xl border border-[#EAEEF0] p-4 z-50">
+                  <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#EAEEF0]">
+                    <h3 class="font-bold text-sm text-[#263B32]">Notifications</h3>
+                    <button onclick="toggleNotifSheet(false)" class="text-xs font-semibold text-[#5C6F66] hover:text-[#263B32]">Close</button>
+                  </div>
+                  <div class="divide-y divide-[#EAEEF0]">
+                    ${state.notifications.map(n => `
+                      <div onclick="toggleNotifSheet(false); navigateTo('${n.route}');" class="py-2.5 first:pt-0 last:pb-0 cursor-pointer hover:bg-[#F5F7F6] rounded-lg px-1 transition-colors">
+                        <p class="text-xs font-bold text-[#263B32]">${n.title}</p>
+                        <p class="text-[11.5px] text-[#5C6F66] mt-0.5 leading-snug">${n.body}</p>
+                        <p class="text-[10px] text-[#5C6F66]/75 mt-1">${n.time}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${state.activeModalHtml ? `
+                <div class="absolute inset-0 z-50 flex items-center justify-center p-6">
+                  <div onclick="closeModal()" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]"></div>
+                  <div class="relative bg-white rounded-3xl w-full max-w-md max-h-[85%] flex flex-col shadow-2xl z-10 border border-[#EAEEF0] overflow-hidden">
+                    ${state.activeModalHtml}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${state.toastMessage ? `
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#263B32] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                  <span>${state.toastMessage}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      if (window.lucide) lucide.createIcons();
+      const nextMain = stage.querySelector('main');
+      if (nextMain && savedScroll > 0) nextMain.scrollTop = savedScroll;
+    }
+
+    window.addEventListener('resize', () => {
+      const targetVp = window.innerWidth < 768 ? 'mobile' : 'desktop';
+      if (targetVp !== state.viewport) {
+        state.viewport = targetVp;
+        render();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      state.viewport = window.innerWidth < 768 ? 'mobile' : 'desktop';
+      render();
+    });
+  </script>
+</body>
+</html>
