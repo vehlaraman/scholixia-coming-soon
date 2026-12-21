@@ -134,16 +134,7 @@
     }
 
     .mobile-bottom-nav {
-      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-    }
-      .iphone-screen {
-        border-radius: 0 !important;
-      }
-      .dynamic-island,
-      .ios-status-bar-el,
-      .home-indicator-bar {
-        display: none !important;
-      }
+      padding-bottom: max(0.35rem, calc(env(safe-area-inset-bottom) - 10px));
     }
 
     /* Hide Scrollbars Cleanly */
