@@ -1,0 +1,7 @@
+---
+title: "Terms and Conditions | Scholixia"
+description: "Terms for using the Scholixia school-management platform: acceptable use, account responsibilities, subscriptions, payments and service conditions."
+---
+{%- comment -%} Shows index.html at /terms-and-conditions. Edit index.html, not this file. {%- endcomment -%}
+{%- capture site -%}{% include_relative index.html %}{%- endcapture -%}
+{{- site | replace: "Scholixia | School Management Software</title>", "</title>" | replace: "<title>", "<title>Terms and Conditions | Scholixia" | replace: "Scholixia is a school management platform for attendance, fees, homework, exams and results. Minimum Input, Maximum Output. Coming soon.", page.description -}}

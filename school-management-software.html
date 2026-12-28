@@ -1,0 +1,7 @@
+---
+title: "School Management Software (School ERP) | Scholixia"
+description: "Scholixia School ERP covers student management, a teacher portal, attendance, fee management, homework, examinations, results and a parent portal."
+---
+{%- comment -%} Shows index.html at /school-management-software. Edit index.html, not this file. {%- endcomment -%}
+{%- capture site -%}{% include_relative index.html %}{%- endcapture -%}
+{{- site | replace: "Scholixia | School Management Software</title>", "</title>" | replace: "<title>", "<title>School Management Software (School ERP) | Scholixia" | replace: "Scholixia is a school management platform for attendance, fees, homework, exams and results. Minimum Input, Maximum Output. Coming soon.", page.description -}}

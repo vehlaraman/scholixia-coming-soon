@@ -1,0 +1,7 @@
+---
+title: "Privacy Policy | Scholixia"
+description: "How Scholixia handles student, parent, teacher and school information, who can see it, and how to ask for access, correction or deletion."
+---
+{%- comment -%} Shows index.html at /privacy-policy. Edit index.html, not this file. {%- endcomment -%}
+{%- capture site -%}{% include_relative index.html %}{%- endcapture -%}
+{{- site | replace: "Scholixia | School Management Software</title>", "</title>" | replace: "<title>", "<title>Privacy Policy | Scholixia" | replace: "Scholixia is a school management platform for attendance, fees, homework, exams and results. Minimum Input, Maximum Output. Coming soon.", page.description -}}

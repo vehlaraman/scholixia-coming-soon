@@ -1,0 +1,7 @@
+---
+title: "About Scholixia | School Management Platform"
+description: "Scholixia is a school-management SaaS platform for administrators, teachers and parents. Read what it is, what it is not, and the idea behind it."
+---
+{%- comment -%} Shows index.html at /about. Edit index.html, not this file. {%- endcomment -%}
+{%- capture site -%}{% include_relative index.html %}{%- endcapture -%}
+{{- site | replace: "Scholixia | School Management Software</title>", "</title>" | replace: "<title>", "<title>About Scholixia | School Management Platform" | replace: "Scholixia is a school management platform for attendance, fees, homework, exams and results. Minimum Input, Maximum Output. Coming soon.", page.description -}}

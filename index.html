@@ -1,410 +1,533 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<!--
+  scholixia.com: the whole website is in this one file.
+  Filling in a missing detail: search for its label, e.g. [Support email], and
+  replace it everywhere, brackets included. The yellow mark then disappears.
+  about.html, contact.html and the other small files only load this file at
+  their own address. They need no edits, but keep them, or the links stop working.
+  Do not write double curly braces or curly-brace-percent in this file.
+-->
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" id="theme-color-meta" content="#F5F7F6" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Scholixia — One Connected Platform. A Smarter Way to Manage Schools.</title>
-
-  <!-- Google Fonts: Inter -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Scholixia | School Management Software</title>
+  <meta name="description" content="Scholixia is a school management platform for attendance, fees, homework, exams and results. Minimum Input, Maximum Output. Coming soon." />
+  <meta name="theme-color" content="#F5F7F6" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzA4NzQ0MyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2NEUzQiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPHBhdGggZmlsbD0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIuMzgzIDguMzIwKSBzY2FsZSgwLjAzMzMwNSkiIGQ9Ik0xMiA2NTYgMjk0IDQ4NiAyOTQgNjgwIDYxMyA4NjIgNjEzIDEwMDZaTTU0OSA0NDkgMTE3OCA3OTIgMTE3OCAxMDQxIDU0OSAxNDIyIDAgMTEwMCAwIDgxMyA1ODYgMTE1MyA4NDcgOTk3IDg0NyA4NTEgNTQ5IDY4MlpNMTIgMzU0IDYxOCAwIDExNzggMzIxIDExNzggNjI5IDU5OSAzMDYgMTIgNjU2WiIvPgo8L3N2Zz4K" />
+  <script>
+    // Runs before the page is drawn: picks the page and the light or dark theme.
+    (function () {
+      var root = document.documentElement, media = matchMedia('(prefers-color-scheme: dark)');
+      var pages = ['home', 'about', 'school-management-software', 'contact', 'privacy-policy', 'terms-and-conditions', 'refund-policy'];
+      function route() {
+        var inFile = location.hash.indexOf('#/') === 0 ? location.hash.slice(2) : '';
+        var name = inFile || location.pathname.split('/').pop().replace(/\.html$/, '');
+        root.dataset.view = pages.indexOf(name) > 0 ? name : 'home';
+      }
+      function theme() {
+        var saved = null;
+        try { saved = sessionStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
+        root.dataset.theme = saved || (media.matches ? 'dark' : 'light');
+        document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === 'dark' ? '#121212' : '#F5F7F6';
+      }
+      route(); theme();
+      media.addEventListener('change', theme);
+      window.site = { route: route, theme: theme };
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Strict Device-Default Theme & Mobile Status Bar Sync -->
-  <script>
-    (function () {
-      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const root = document.documentElement;
-      const themeMeta = document.getElementById('theme-color-meta');
-
-      if (isDark) {
-        root.classList.add('dark');
-        root.style.backgroundColor = '#0F1113';
-        if (themeMeta) themeMeta.setAttribute('content', '#0F1113');
-      } else {
-        root.classList.remove('dark');
-        root.style.backgroundColor = '#F5F7F6';
-        if (themeMeta) themeMeta.setAttribute('content', '#F5F7F6');
-      }
-    })();
-
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              emerald: '#167B50',
-              emeraldDark: '#209C68',
-              lightBg: '#F5F7F6',
-              lightCard: '#FFFFFF',
-              lightBorder: '#E2E8E5',
-              lightText: '#1E2923',
-              lightSecondary: '#64748B',
-              darkBg: '#0F1113',
-              darkCard: '#16181B',
-              darkBorder: '#262A2F',
-              darkText: '#F4F5F6',
-              darkSecondary: '#9CA3AF',
-            },
-          },
-        },
-      },
-    };
-  </script>
-
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&amp;display=swap" />
   <style>
-    /* Safe-area inset support for notched phones */
-    .safe-top {
-      padding-top: env(safe-area-inset-top, 0px);
-    }
+:root {
+  color-scheme: light;
+  --bg: #F5F7F6; --surface: #fff; --surface-2: #EDF2EF; --line: #DCE5E0;
+  --text: #172033; --text-2: #475569; --muted: #5B697D;
+  --primary: #1B7F56; --primary-hover: #176D4A; --soft: #EAF5F0; --link: #1B7F56;
+  --fold: #064E3B; --body: #087443;
+  --warn-bg: #FFF6DC; --warn-line: #B7791F; --warn-text: #7A4A06;
+  --absent: #B42318; --absent-bg: #FEF2F2;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121212; --surface: #1C1C1E; --surface-2: #232326; --line: #343438;
+  --text: #EDEDEF; --text-2: #BABAC0; --muted: #9A9AA2;
+  --soft: #1B2A23; --link: #5CC79A;
+  --fold: #1C9C66; --body: #4CC38A;
+  --warn-bg: #2E2718; --warn-line: #A9822B; --warn-text: #FBD66B;
+  --absent: #F87171; --absent-bg: #331F20;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  font: 400 1rem/1.65 Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
+}
+main { flex: 1; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+p, ul, dl { margin: 0; }
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid #10B981; outline-offset: 3px; border-radius: 4px; }
+.wrap { width: 100%; max-width: 70rem; margin: 0 auto; padding: 0 1.25rem; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--surface); padding: .75rem 1rem; z-index: 20; }
+.skip:focus { left: 0; }
 
-    /* Subtle pulse for the live status indicator square */
-    @keyframes gentlePulse {
-      0%, 100% {
-        opacity: 1;
-      }
-      50% {
-        opacity: 0.35;
-      }
-    }
-    .status-indicator {
-      animation: gentlePulse 3s ease-in-out infinite;
-    }
+/* Header */
+.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1rem; min-height: 4rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; color: var(--text); text-decoration: none; }
+.brand svg { width: 1.7rem; height: 2.05rem; }
+.mark .f { fill: var(--fold); } .mark .b { fill: var(--body); }
+.nav { display: flex; order: 3; width: 100%; margin: 0 -.75rem; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; font-weight: 600; font-size: .95rem; color: var(--text-2); text-decoration: none; }
+.nav a:hover { color: var(--link); }
+.nav a[aria-current] { color: var(--link); box-shadow: inset 0 -2px 0 var(--primary); }
+.theme { margin-left: auto; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); color: var(--text-2); cursor: pointer; }
+.theme:hover { color: var(--link); border-color: var(--primary); }
+.theme svg { width: 1.15rem; height: 1.15rem; }
+.theme .sun, [data-theme="dark"] .theme .moon { display: none; }
+[data-theme="dark"] .theme .sun { display: block; }
+
+/* Buttons */
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.25rem; border-radius: .5rem; border: 1px solid var(--primary); background: var(--primary); color: #fff; font-weight: 600; text-decoration: none; }
+.btn:hover { background: var(--primary-hover); }
+.btn.alt { background: transparent; border-color: var(--line); color: var(--text); }
+.btn.alt:hover { border-color: var(--primary); color: var(--link); }
+
+/* Home */
+.hero { display: grid; gap: 2.5rem; padding-top: 3rem; padding-bottom: 3.5rem; }
+.hero h1 { font-size: clamp(2.35rem, 9vw, 3.4rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.06; }
+.hero h1 span { display: block; color: var(--link); }
+.lead { margin-top: 1.25rem; font-size: 1.125rem; color: var(--text-2); max-width: 36rem; }
+.soon { margin-top: 1.25rem; font-weight: 600; }
+.register { background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
+.register header { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); font-weight: 700; }
+.register header span, .register footer { color: var(--muted); font-size: .875rem; font-weight: 500; }
+.register ul { list-style: none; padding: 0; }
+.register li { display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; padding: .7rem 1.25rem; border-bottom: 1px solid var(--line); }
+.register li > span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.st { font-size: .875rem; font-weight: 600; padding: .15rem .6rem; border-radius: .375rem; background: var(--soft); color: var(--link); }
+.st.a { background: var(--absent-bg); color: var(--absent); }
+.register footer { padding: .8rem 1.25rem; }
+.band { background: var(--surface); border-block: 1px solid var(--line); padding: 3.5rem 0; }
+.band h2, .plain h2 { font-size: clamp(1.6rem, 5vw, 2.15rem); font-weight: 750; }
+.plain { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+.sub { margin-top: .75rem; color: var(--text-2); max-width: 40rem; }
+.who { display: grid; gap: 2rem; margin-top: 2.25rem; }
+.who h3 { font-size: 1.15rem; }
+.who p { margin-top: .5rem; color: var(--text-2); }
+.statement { border-left: 4px solid var(--primary); padding-left: 1.25rem; max-width: 46rem; }
+.statement p { margin-top: .75rem; color: var(--text-2); }
+
+/* Inner pages */
+.page { padding-top: 2.75rem; padding-bottom: 4rem; }
+.page > header { max-width: 46rem; }
+.page h1 { font-size: clamp(2rem, 7vw, 3rem); font-weight: 800; letter-spacing: -.03em; }
+.meta { margin-top: .9rem; color: var(--muted); font-size: .925rem; }
+.prose { max-width: 46rem; margin-top: 2.5rem; }
+.prose h2 { font-size: 1.4rem; margin-top: 2.5rem; }
+.prose h2:first-child { margin-top: 0; }
+.prose h3 { font-size: 1.05rem; margin-top: 1.5rem; }
+.prose p, .prose ul { margin-top: .85rem; color: var(--text-2); }
+.prose ul { padding-left: 1.2rem; }
+.prose li { margin-top: .4rem; }
+.prose li::marker { color: var(--primary); }
+.prose strong { color: var(--text); font-weight: 600; }
+.legal { display: grid; gap: 2rem; }
+.toc { font-size: .925rem; margin-top: 2rem; }
+.toc summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.toc summary::after { content: "+"; margin-left: auto; font-size: 1.25rem; color: var(--muted); }
+.toc details[open] summary::after { content: "\2212"; }
+.toc details { border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); padding: .25rem 1rem; }
+.toc ul { list-style: none; padding: 0 0 .5rem; }
+.toc a { display: block; padding: .5rem 0; color: var(--text-2); text-decoration: none; }
+.toc a:hover { color: var(--link); text-decoration: underline; }
+.legal .prose { margin-top: 0; }
+
+.modules { margin-top: 2.75rem; }
+.module { display: grid; gap: .75rem; padding: 1.75rem 0; border-top: 1px solid var(--line); }
+.module h2 { font-size: 1.35rem; }
+.module p { color: var(--text-2); }
+.module ul { margin-top: .75rem; padding-left: 1.2rem; color: var(--text-2); }
+.module li { margin-top: .35rem; } .module li::marker { color: var(--primary); }
+
+.facts { border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); margin-top: 1.25rem; }
+.facts div { padding: .95rem 1.25rem; border-top: 1px solid var(--line); }
+.facts div:first-child { border-top: 0; }
+.facts dt { font-weight: 600; font-size: .925rem; }
+.facts dd { margin: .15rem 0 0; color: var(--text-2); }
+.ph { background: var(--warn-bg); color: var(--warn-text); border: 1px dashed var(--warn-line); border-radius: .25rem; padding: .05rem .35rem; font-weight: 600; font-size: .92em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.note { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-text); border-radius: .75rem; padding: .9rem 1.1rem; margin-top: 1.5rem; max-width: 46rem; }
+
+/* Footer */
+.foot { border-top: 1px solid var(--line); background: var(--surface); padding: 2.5rem 0 calc(2rem + env(safe-area-inset-bottom, 0px)); font-size: .925rem; }
+.foot .cols { display: grid; gap: 2rem; }
+.foot .about p { color: var(--text-2); margin-top: .6rem; max-width: 26rem; }
+.foot h2 { font-size: .925rem; letter-spacing: 0; }
+.foot ul { list-style: none; padding: 0; margin-top: .35rem; }
+.foot li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); text-decoration: none; }
+.foot li a:hover { color: var(--link); text-decoration: underline; }
+.foot .copy { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); }
+
+@media (min-width: 600px) {
+  .nav { order: 0; width: auto; margin: 0 0 0 auto; }
+  .nav a { min-height: 4rem; }
+  .theme { margin-left: 0; }
+  .who { grid-template-columns: 1fr 1fr; }
+  .facts div { display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; }
+  .facts dd { margin: 0; }
+  .foot .cols { grid-template-columns: 1fr 1fr; } .foot .about { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) {
+  .wrap { padding: 0 2rem; }
+  .hero { grid-template-columns: 1.15fr 1fr; align-items: center; gap: 4rem; padding-top: 5rem; padding-bottom: 5.5rem; }
+  .band { padding: 5rem 0; } .plain { padding-top: 5rem; padding-bottom: 5rem; }
+  .who { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+  .page { padding-top: 4rem; padding-bottom: 6rem; }
+  .module { grid-template-columns: 18rem 1fr; gap: 3rem; padding: 2.25rem 0; }
+  .legal { grid-template-columns: 15rem minmax(0, 46rem); gap: 4rem; margin-top: 2.5rem; align-items: start; }
+  .toc { position: sticky; top: 6rem; margin-top: 0; }
+  .foot .cols { grid-template-columns: 2fr 1fr 1fr; } .foot .about { grid-column: auto; }
+}
+@media print { .top, .toc, .foot .cols { display: none; } }
+
+/* Only the page for the current address is shown (set by the script in <head>). */
+[data-view] .view { display: none; }
+[data-view="home"] #home,
+[data-view="about"] #about,
+[data-view="school-management-software"] #school-management-software,
+[data-view="contact"] #contact,
+[data-view="privacy-policy"] #privacy-policy,
+[data-view="terms-and-conditions"] #terms-and-conditions,
+[data-view="refund-policy"] #refund-policy { display: block; }
   </style>
 </head>
-
-<body class="min-h-screen bg-[#F5F7F6] dark:bg-[#0F1113] text-[#1E2923] dark:text-[#F4F5F6] font-sans antialiased selection:bg-[#167B50]/15 dark:selection:bg-[#209C68]/25 selection:text-[#167B50] dark:selection:text-[#209C68] overflow-x-hidden flex flex-col">
-  <!-- ===================================================================== -->
-  <!-- 1. SOLID STICKY HEADER (BRAND MARK + RECTANGULAR THEME TOGGLE)        -->
-  <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 safe-top bg-[#F5F7F6] dark:bg-[#0F1113] border-b border-[#E2E8E5] dark:border-[#262A2F]">
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-[4.5rem] flex items-center justify-between">
-      <!-- Left: Scholixia Geometric Emblem + Wordmark -->
-      <a
-        href="#"
-        class="inline-flex items-center gap-2.5 sm:gap-3 group focus:outline-none"
-        aria-label="Scholixia Home"
-      >
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#167B50] dark:bg-[#209C68] flex items-center justify-center shrink-0">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <path
-              d="M4.5 16.5C7 15.2 9.5 15.2 12 16.5C14.5 15.2 17 15.2 19.5 16.5"
-              stroke="#FFFFFF"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M12 5.25L18.75 9.25L12 13.25L5.25 9.25L12 5.25Z"
-              stroke="#FFFFFF"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <circle cx="12" cy="9.25" r="1.35" fill="#FFFFFF" />
-          </svg>
-        </div>
-        <span class="text-base sm:text-xl font-bold tracking-[-0.025em] text-[#1E2923] dark:text-[#F4F5F6]">
-          Scholixia
-        </span>
-      </a>
-
-      <!-- Right: Rectangular Theme Toggle Button (1px Solid Border, No Capsule) -->
-      <div class="flex items-center">
-        <button
-          id="theme-toggle"
-          type="button"
-          aria-label="Toggle color theme"
-          title="Switch theme"
-          class="w-9 h-9 rounded-md inline-flex items-center justify-center bg-[#FFFFFF] dark:bg-[#16181B] border border-[#E2E8E5] dark:border-[#262A2F] text-[#1E2923] dark:text-[#F4F5F6] hover:border-[#167B50] dark:hover:border-[#209C68] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#167B50]/30 dark:focus:ring-[#209C68]/30"
-        >
-          <!-- Sun icon shown in dark mode -->
-          <svg
-            id="icon-sun"
-            class="hidden dark:block w-4 h-4 text-[#209C68]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2" />
-            <path d="M12 20v2" />
-            <path d="m4.93 4.93 1.41 1.41" />
-            <path d="m17.66 17.66 1.41 1.41" />
-            <path d="M2 12h2" />
-            <path d="M20 12h2" />
-            <path d="m6.34 17.66-1.41 1.41" />
-            <path d="m19.07 4.93-1.41 1.41" />
-          </svg>
-          <!-- Moon icon shown in light mode -->
-          <svg
-            id="icon-moon"
-            class="block dark:hidden w-4 h-4 text-[#167B50]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-          </svg>
-        </button>
-      </div>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/"><svg class="mark" viewBox="0 0 1178 1422" aria-hidden="true"><path class="b" d="M12 656 294 486V680L613 862V1006Z"/><path class="b" d="M549 449 1178 792V1041L549 1422 0 1100V813L586 1153 847 997V851L549 682Z"/><path class="f" d="M12 354 618 0 1178 321V629L599 306 12 656Z"/></svg>Scholixia</a>
+      <nav class="nav" aria-label="Main"><a href="/about">About</a><a href="/school-management-software">Product</a><a href="/contact">Contact</a></nav>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></button>
     </div>
   </header>
 
-  <main class="flex-1">
-    <!-- =================================================================== -->
-    <!-- 2. HERO SECTION (TYPOGRAPHY-FIRST, UNBOXED EYEBROW, SOLID CANVAS)   -->
-    <!-- =================================================================== -->
-    <section class="pt-14 pb-16 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32">
-      <div class="max-w-4xl mx-auto px-5 sm:px-8 flex flex-col items-center text-center">
-        <!-- 1. Unboxed Architectural Eyebrow Label -->
-        <div class="inline-flex items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
-          <span
-            aria-hidden="true"
-            class="hidden xs:inline-block sm:inline-block w-5 sm:w-8 h-px bg-[#167B50]/45 dark:bg-[#209C68]/55"
-          ></span>
-          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[#167B50] dark:text-[#209C68]">
-            THE NEXT GENERATION OF SCHOOL MANAGEMENT
-          </p>
-          <span
-            aria-hidden="true"
-            class="hidden xs:inline-block sm:inline-block w-5 sm:w-8 h-px bg-[#167B50]/45 dark:bg-[#209C68]/55"
-          ></span>
-        </div>
+  <main id="content">
+    <!-- ===== Home ===== -->
+    <div class="view" id="home" data-title="Scholixia | School Management Software">
+<section class="wrap hero">
+  <div>
+    <h1>Minimum Input, <span>Maximum Output.</span></h1>
+    <p class="lead">Scholixia is school management software. Attendance, fees, homework, exams and results sit in one place for the school office, teachers and parents.</p>
+    <p class="soon">Coming soon. We are getting ready to open to schools.</p>
+    <div class="actions"><a class="btn" href="/school-management-software">See what it does</a><a class="btn alt" href="/contact">Contact us</a></div>
+  </div>
+  <div class="register" role="img" aria-label="Illustration of a class attendance register with sample names: three students present and one absent">
+    <header>Class 6 A <span>Attendance</span></header>
+    <ul>
+      <li><span>1</span><span>Student One</span><span class="st">Present</span></li>
+      <li><span>2</span><span>Student Two</span><span class="st">Present</span></li>
+      <li><span>3</span><span>Student Three</span><span class="st a">Absent</span></li>
+      <li><span>4</span><span>Student Four</span><span class="st">Present</span></li>
+    </ul>
+    <footer>Illustration with sample data</footer>
+  </div>
+</section>
+<section class="band"><div class="wrap">
+  <h2>One connected platform for the whole school</h2>
+  <p class="sub">A teacher marks the register once. The office sees it in its reports and the parent sees it on their phone.</p>
+  <div class="who">
+    <div><h3>School office</h3><p>Keep student and staff records, set up classes, raise fee invoices, record payments and follow what is due.</p></div>
+    <div><h3>Teachers</h3><p>Take attendance, give homework, enter marks and check the timetable from a phone or a computer.</p></div>
+    <div><h3>Parents</h3><p>See their own child's attendance, homework, results, fees and school notices.</p></div>
+  </div>
+  <div class="actions"><a class="btn alt" href="/school-management-software">All features</a></div>
+</div></section>
+<section class="wrap plain"><div class="statement">
+  <h2>Software for schools, not a school</h2>
+  <p>Scholixia is a school-management SaaS platform: online software that schools subscribe to. It is not an educational institution. It does not run a school, admit students, teach courses, or award certificates or degrees.</p>
+  <p><a href="/about">More about Scholixia</a></p>
+</div></section>
+    </div>
 
-        <!-- 2. Bold, Refined Main Headline -->
-        <h1 class="text-[1.875rem] sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#1E2923] dark:text-[#F4F5F6] leading-[1.15] sm:leading-[1.12] max-w-3xl">
-          One Connected Platform.
-          <span class="block text-[#167B50] dark:text-[#209C68] mt-1 sm:mt-1.5">
-            A Smarter Way to Manage Schools.
-          </span>
-        </h1>
+    <!-- ===== /about ===== -->
+    <div class="view" id="about" data-title="About Scholixia | School Management Platform">
+<div class="wrap page">
+  <header><h1>About Scholixia</h1>
+  <p class="lead">Scholixia is online software that helps a school run its daily work: records, attendance, fees, homework, exams and results.</p></header>
+  <div class="prose">
+    <h2>What Scholixia is</h2>
+    <p>Scholixia is a <strong>school-management SaaS platform</strong>. SaaS means software as a service: a school subscribes to it and uses it through a web browser, on a computer or a phone.</p>
+    <h2>What Scholixia is not</h2>
+    <p>Scholixia is <strong>not an educational institution</strong>. It is not a school, college, coaching centre or examination board. It does not admit students, teach courses, or award certificates or degrees. Admissions, teaching, school fees and results are decided by each school that uses the software.</p>
+    <h2>Our vision</h2>
+    <p>Schools often write the same information many times: in a register, in a spreadsheet, in a message to parents, and again in a report. Our idea is <strong>Minimum Input, Maximum Output</strong>. Information should be entered once and then be useful everywhere it is needed.</p>
+    <h2>Who uses it</h2>
+    <ul>
+      <li><strong>School administrators</strong> manage students, staff, classes, fees and settings for their own school.</li>
+      <li><strong>Teachers</strong> take attendance, give homework and enter marks for the classes assigned to them.</li>
+      <li><strong>Parents</strong> follow the progress of their own children.</li>
+    </ul>
+    <h2>How the platform works</h2>
+    <p>Each school has its own space. The school creates the accounts for its teachers and parents, and what a person can see depends on their role. Modules can be switched on or off for each school.</p>
+    <h2>Where we are now</h2>
+    <p>Scholixia is getting ready to open to schools. Subscriptions cannot be bought on this website yet.</p>
+    <h2>Who operates Scholixia</h2>
+    <p>Scholixia is operated by <mark class="ph">[Legal business name]</mark>. Contact details are on the <a href="/contact">Contact page</a>.</p>
+    <div class="actions"><a class="btn" href="/school-management-software">See the product</a></div>
+  </div>
+</div>
+    </div>
 
-        <!-- 3. Concise Supporting Paragraph -->
-        <p class="mt-5 sm:mt-6 text-[0.9375rem] sm:text-lg text-[#64748B] dark:text-[#9CA3AF] leading-relaxed max-w-[600px]">
-          Bringing administration, educators, students, and parents into one quiet,
-          unified digital environment.
-        </p>
+    <!-- ===== /school-management-software ===== -->
+    <div class="view" id="school-management-software" data-title="School Management Software (School ERP) | Scholixia">
+<div class="wrap page">
+  <header><h1>School management software for daily school work</h1>
+  <p class="lead">Scholixia is a School ERP: one online system for a school's records, attendance, fees and academics. Modules can be switched on or off for each school.</p></header>
+  <div class="modules"><section class="module"><h2>Student management</h2><div><p>One record for each student, kept by the school.</p><ul><li>Student profile with class, section, roll number and guardian details</li><li>Admissions, transfers between classes and yearly promotion</li><li>Student documents and photo</li><li>Bulk import from Excel or CSV files</li></ul></div></section><section class="module"><h2>Teacher portal</h2><div><p>Teachers see only the classes and students assigned to them.</p><ul><li>Attendance, homework and marks for their classes</li><li>Personal timetable and school calendar</li><li>Own check-in and check-out</li><li>Notices and messages</li></ul></div></section><section class="module"><h2>Attendance</h2><div><p>Daily roll call, marked by the teacher.</p><ul><li>Class register for each day</li><li>Daily and monthly summaries with percentages</li><li>Staff attendance</li><li>An optional time window for marking</li></ul></div></section><section class="module"><h2>Fee management</h2><div><p>Set up fees, raise invoices and keep a record of what was paid.</p><ul><li>Fee heads and structures for each class</li><li>Invoices, payment records and receipts</li><li>Concessions and late fees</li><li>Reports of paid and outstanding amounts</li></ul></div></section><section class="module"><h2>Homework</h2><div><p>Teachers give homework to a class. Parents can read it in their portal.</p><ul><li>Homework by class and subject</li><li>Due dates</li></ul></div></section><section class="module"><h2>Examinations</h2><div><p>Plan exams and collect marks in one place.</p><ul><li>Exam schedules by class and subject</li><li>Marks entry by the assigned teacher</li></ul></div></section><section class="module"><h2>Results</h2><div><p>Turn marks into grades and report cards.</p><ul><li>Grading schemes set by the school</li><li>Report cards for each student</li><li>Performance summaries for teachers</li></ul></div></section><section class="module"><h2>Parent portal</h2><div><p>Parents sign in with their own account and see only their own children.</p><ul><li>Attendance calendar</li><li>Homework, exams and results</li><li>Fee invoices and dues</li><li>School notices, events and leave requests</li></ul></div></section></div>
+  <div class="prose">
+    <h2>Plans and pricing</h2>
+    <p>Schools pay a subscription to use Scholixia. The plans are <mark class="ph">[Subscription plans and prices in INR]</mark>, billed <mark class="ph">[Billing cycle]</mark>. Tax: <mark class="ph">[Tax treatment of prices]</mark>.</p>
+    <p>Subscriptions cannot be bought on this website yet. The rules for cancellation and refunds are in the <a href="/refund-policy">Refund Policy</a>.</p>
+    <h2>Online payments</h2>
+    <p>Schools can record fee payments in Scholixia today. Paying online through a payment gateway is not available yet.</p>
+    <h2>What you need to use it</h2>
+    <p>An internet connection and a current web browser on a phone, tablet or computer.</p>
+    <h2>A software service, not a school</h2>
+    <p>Scholixia is a school-management SaaS platform. It is not an educational institution and does not provide teaching, admissions or certificates.</p>
+    <div class="actions"><a class="btn" href="/contact">Contact us</a></div>
+  </div>
+</div>
+    </div>
 
-        <!-- 4. Architectural "COMING SOON" Typographic Centerpiece -->
-        <div class="mt-12 sm:mt-16 lg:mt-20 w-full max-w-2xl flex flex-col items-center">
-          <!-- Flanking Solid Hairlines + Wide-Tracked Display Typography -->
-          <div class="w-full flex items-center justify-center gap-3.5 sm:gap-7">
-            <span
-              aria-hidden="true"
-              class="h-px flex-1 max-w-[3.25rem] sm:max-w-[6.5rem] bg-[#E2E8E5] dark:bg-[#262A2F]"
-            ></span>
+    <!-- ===== /contact ===== -->
+    <div class="view" id="contact" data-title="Contact Scholixia | Business and Support Details">
+<div class="wrap page">
+  <header><h1>Contact Scholixia</h1>
+  <p class="lead">For questions about the software, subscriptions, payments or privacy.</p></header>
+  <p class="note">Details marked like <mark class="ph">[this]</mark> are being finalised and will be added here.</p>
+  <div class="prose">
+    <h2>Business details</h2>
+    <dl class="facts">
+      <div><dt>Brand</dt><dd>Scholixia</dd></div>
+      <div><dt>Operated by</dt><dd><mark class="ph">[Legal business name]</mark></dd></div>
+      <div><dt>Business type</dt><dd><mark class="ph">[Business type, e.g. proprietorship or company]</mark></dd></div>
+      <div><dt>Address</dt><dd><mark class="ph">[Registered business address]</mark></dd></div>
+      <div><dt>GSTIN</dt><dd><mark class="ph">[GSTIN, if registered]</mark></dd></div>
+      <div><dt>Website</dt><dd><a href="https://scholixia.com/">scholixia.com</a></dd></div>
+    </dl>
+    <h2>Reach us</h2>
+    <dl class="facts">
+      <div><dt>Email</dt><dd><mark class="ph">[Support email]</mark></dd></div>
+      <div><dt>Phone</dt><dd><mark class="ph">[Support phone number]</mark></dd></div>
+      <div><dt>Hours</dt><dd><mark class="ph">[Support days and hours]</mark></dd></div>
+      <div><dt>Privacy and grievances</dt><dd><mark class="ph">[Grievance or privacy contact name and email]</mark></dd></div>
+    </dl>
+    <h2>Parents and teachers</h2>
+    <p>Your school creates and manages your account. For sign-in help, or to correct a record, contact your school office first.</p>
+    <p>Scholixia is a software company, not a school. We cannot help with admissions, school fees or results. Please ask the school about those.</p>
+    <h2>Payment questions</h2>
+    <p>For a failed or repeated subscription payment, see the <a href="/refund-policy">Refund Policy</a> for what to send us. Never send a full card number, PIN, password or one-time code.</p>
+  </div>
+</div>
+    </div>
 
-            <p
-              class="text-[1.35rem] sm:text-4xl md:text-[2.75rem] font-extrabold uppercase tracking-[0.2em] sm:tracking-[0.32em] pl-[0.2em] sm:pl-[0.32em] text-[#1E2923] dark:text-[#F4F5F6] leading-none select-none whitespace-nowrap"
-            >
-              COMING <span class="text-[#167B50] dark:text-[#209C68]">SOON</span>
-            </p>
+    <!-- ===== /privacy-policy ===== -->
+    <div class="view" id="privacy-policy" data-title="Privacy Policy | Scholixia">
+<div class="wrap page">
+  <header><h1>Privacy Policy</h1><p class="lead">This policy explains what information Scholixia handles, why, and who can see it. It covers this website and the Scholixia school-management platform.</p><p class="meta">Effective date: <mark class="ph">[Effective date]</mark></p></header>
+  <p class="note">Items marked like <mark class="ph">[this]</mark> are not final yet. They will be completed before Scholixia sells subscriptions.</p>
+  <div class="legal">
+    <nav class="toc" aria-label="On this page"><details><summary>On this page</summary><ul><li><a href="#privacy-policy-who-we-are">Who we are</a></li><li><a href="#privacy-policy-the-school-s-role-and-ours">The school's role and ours</a></li><li><a href="#privacy-policy-student-information">Student information</a></li><li><a href="#privacy-policy-parent-and-guardian-information">Parent and guardian information</a></li><li><a href="#privacy-policy-teacher-and-staff-information">Teacher and staff information</a></li><li><a href="#privacy-policy-school-information">School information</a></li><li><a href="#privacy-policy-technical-information">Technical information</a></li><li><a href="#privacy-policy-this-website">This website</a></li><li><a href="#privacy-policy-how-information-is-used">How information is used</a></li><li><a href="#privacy-policy-who-can-see-it">Who can see it</a></li><li><a href="#privacy-policy-service-providers">Service providers</a></li><li><a href="#privacy-policy-payment-information">Payment information</a></li><li><a href="#privacy-policy-children-s-information">Children's information</a></li><li><a href="#privacy-policy-security">Security</a></li><li><a href="#privacy-policy-how-long-information-is-kept">How long information is kept</a></li><li><a href="#privacy-policy-your-choices">Your choices</a></li><li><a href="#privacy-policy-changes-to-this-policy">Changes to this policy</a></li><li><a href="#privacy-policy-contact">Contact</a></li></ul></details></nav>
+    <div class="prose"><h2 id="privacy-policy-who-we-are">Who we are</h2>
+<p>Scholixia is a school-management SaaS platform operated by <mark class="ph">[Legal business name]</mark>, <mark class="ph">[Registered business address]</mark>. It is not an educational institution.</p>
+<h2 id="privacy-policy-the-school-s-role-and-ours">The school's role and ours</h2>
+<p>Most information in the platform is entered by a school, or for a school. The school decides what to collect and why. Scholixia stores and processes it to provide the software to that school. For questions about a student, parent or staff record, contact the school first.</p>
+<h2 id="privacy-policy-student-information">Student information</h2>
+<p>Depending on what the school enters, this can include:</p>
+<ul><li>Name, photo, date of birth, roll number, class and section</li><li>Guardian and emergency contact details</li><li>Optional details such as blood group, nationality and category</li><li>Attendance, homework, marks and report cards</li><li>Fee records and documents uploaded by the school</li></ul>
+<h2 id="privacy-policy-parent-and-guardian-information">Parent and guardian information</h2>
+<ul><li>Name, email, phone number and relationship to the student</li><li>Account and sign-in details</li><li>Messages, leave requests and complaints exchanged with the school</li></ul>
+<h2 id="privacy-policy-teacher-and-staff-information">Teacher and staff information</h2>
+<ul><li>Name, email, phone number and employee ID</li><li>Assigned classes and subjects, attendance and leave</li><li>Employment documents and payroll records, if the school uses those modules</li></ul>
+<h2 id="privacy-policy-school-information">School information</h2>
+<ul><li>School name, address, board and contact details</li><li>Administrator accounts and settings</li><li>Subscription and service status</li></ul>
+<h2 id="privacy-policy-technical-information">Technical information</h2>
+<p>When someone signs in to the platform, it records sessions, device and browser type, IP address and time. This is used for security and to find faults.</p>
+<h2 id="privacy-policy-this-website">This website</h2>
+<p>This website has no sign-in and no forms, and it does not use advertising or analytics cookies. If you change the light or dark theme, that choice is kept in your browser until you close the tab.</p>
+<p>The site is hosted on GitHub Pages and loads its font from Google Fonts. Both services receive your IP address when a page loads.</p>
+<h2 id="privacy-policy-how-information-is-used">How information is used</h2>
+<ul><li>To provide the features the school uses</li><li>To sign people in and keep accounts secure</li><li>To send messages such as password resets, notices and fee reminders</li><li>To maintain the service and fix problems</li><li>To meet legal obligations</li></ul>
+<p>School data is not used for advertising and is not sold.</p>
+<h2 id="privacy-policy-who-can-see-it">Who can see it</h2>
+<ul><li>School administrators see the records of their own school.</li><li>Teachers see the classes and students assigned to them.</li><li>Parents see their own children.</li><li>Scholixia platform administrators can access school data to run and support the service.</li></ul>
+<h2 id="privacy-policy-service-providers">Service providers</h2>
+<p>We use other companies to run the platform:</p>
+<ul><li>Google Firebase for sign-in and the database</li><li>Vercel and Render for hosting the application</li><li><mark class="ph">[Email delivery provider name]</mark> for sending email</li><li><mark class="ph">[Payment provider name]</mark> for online payments, when these become available</li></ul>
+<p>Information may also be disclosed when the law requires it. These providers may store information outside your state or country.</p>
+<h2 id="privacy-policy-payment-information">Payment information</h2>
+<p>Online subscription payment is not available yet. Before it starts, this section will be updated to say what the payment provider collects and what Scholixia receives.</p>
+<h2 id="privacy-policy-children-s-information">Children's information</h2>
+<p>Schools use Scholixia to keep records about children. The school is responsible for having the authority, and parental consent where the law requires it, to enter that information. Students do not get their own sign-in; parents see the records through their own account.</p>
+<h2 id="privacy-policy-security">Security</h2>
+<p>The platform uses account sign-in, role-based permissions checked on the server, and limits on active sessions. No online service can be completely secure. Scholixia does not claim any security or privacy certification.</p>
+<h2 id="privacy-policy-how-long-information-is-kept">How long information is kept</h2>
+<p>Retention periods: <mark class="ph">[Data retention periods]</mark>. Some records, such as past attendance, can remain after a student's profile is deleted, so that the school's history stays correct.</p>
+<h2 id="privacy-policy-your-choices">Your choices</h2>
+<p>Depending on the law that applies to you, you may have the right to ask for access to your information, or for its correction or deletion. For information held for a school, ask the school first. You can also contact us using the details below.</p>
+<h2 id="privacy-policy-changes-to-this-policy">Changes to this policy</h2>
+<p>We may update this policy. The current version is always on this page, with its effective date.</p>
+<h2 id="privacy-policy-contact">Contact</h2>
+<p>Privacy questions and grievances: <mark class="ph">[Grievance or privacy contact name and email]</mark>. General contact: <mark class="ph">[Support email]</mark>.</p>
+</div>
+  </div>
+</div>
+    </div>
 
-            <span
-              aria-hidden="true"
-              class="h-px flex-1 max-w-[3.25rem] sm:max-w-[6.5rem] bg-[#E2E8E5] dark:bg-[#262A2F]"
-            ></span>
-          </div>
+    <!-- ===== /terms-and-conditions ===== -->
+    <div class="view" id="terms-and-conditions" data-title="Terms and Conditions | Scholixia">
+<div class="wrap page">
+  <header><h1>Terms and Conditions</h1><p class="lead">These terms apply to this website and to the Scholixia school-management platform.</p><p class="meta">Effective date: <mark class="ph">[Effective date]</mark></p></header>
+  <p class="note">Items marked like <mark class="ph">[this]</mark> are not final yet. They will be completed before Scholixia sells subscriptions.</p>
+  <div class="legal">
+    <nav class="toc" aria-label="On this page"><details><summary>On this page</summary><ul><li><a href="#terms-and-conditions-about-the-service">About the service</a></li><li><a href="#terms-and-conditions-accepting-these-terms">Accepting these terms</a></li><li><a href="#terms-and-conditions-accounts">Accounts</a></li><li><a href="#terms-and-conditions-the-school-s-responsibilities">The school's responsibilities</a></li><li><a href="#terms-and-conditions-acceptable-use">Acceptable use</a></li><li><a href="#terms-and-conditions-subscriptions-and-payments">Subscriptions and payments</a></li><li><a href="#terms-and-conditions-cancellation-and-refunds">Cancellation and refunds</a></li><li><a href="#terms-and-conditions-school-fees">School fees</a></li><li><a href="#terms-and-conditions-school-data">School data</a></li><li><a href="#terms-and-conditions-availability-and-changes">Availability and changes</a></li><li><a href="#terms-and-conditions-suspension-and-ending-access">Suspension and ending access</a></li><li><a href="#terms-and-conditions-ownership">Ownership</a></li><li><a href="#terms-and-conditions-liability">Liability</a></li><li><a href="#terms-and-conditions-governing-law">Governing law</a></li><li><a href="#terms-and-conditions-changes-to-these-terms">Changes to these terms</a></li><li><a href="#terms-and-conditions-contact">Contact</a></li></ul></details></nav>
+    <div class="prose"><h2 id="terms-and-conditions-about-the-service">About the service</h2>
+<p>Scholixia is operated by <mark class="ph">[Legal business name]</mark>, <mark class="ph">[Registered business address]</mark>. It is online software that schools use for records, attendance, fees, homework, exams, results and communication.</p>
+<p>Scholixia is a software provider. It is not an educational institution, and it is not responsible for a school's teaching, admissions, fees or results.</p>
+<h2 id="terms-and-conditions-accepting-these-terms">Accepting these terms</h2>
+<p>By using the platform you accept these terms. If you accept them for a school, you confirm that you are allowed to do so. If you do not agree, do not use the platform.</p>
+<h2 id="terms-and-conditions-accounts">Accounts</h2>
+<ul><li>The school creates accounts for its staff and parents.</li><li>Keep your sign-in details private and do not share your account.</li><li>Tell your school at once if you think someone else has used your account.</li><li>Give correct information and keep it up to date.</li></ul>
+<h2 id="terms-and-conditions-the-school-s-responsibilities">The school's responsibilities</h2>
+<ul><li>Create accounts only for people who belong to the school.</li><li>Have the authority and consent needed to enter information about students, parents and staff.</li><li>Keep records correct and remove access when someone leaves.</li><li>Answer requests from its own students, parents and staff about their records.</li></ul>
+<h2 id="terms-and-conditions-acceptable-use">Acceptable use</h2>
+<p>You must not:</p>
+<ul><li>Use the platform for anything unlawful</li><li>Access, or try to access, records you are not allowed to see</li><li>Bypass sign-in, permissions or other security controls</li><li>Upload harmful software or content that breaks another person's rights</li><li>Copy data in bulk, or resell the platform without written permission</li></ul>
+<h2 id="terms-and-conditions-subscriptions-and-payments">Subscriptions and payments</h2>
+<p>Schools pay a subscription to use the platform. Plans and prices: <mark class="ph">[Subscription plans and prices in INR]</mark>. Billing cycle: <mark class="ph">[Billing cycle]</mark>. Tax: <mark class="ph">[Tax treatment of prices]</mark>. Renewal: <mark class="ph">[Renewal method: automatic or manual]</mark>.</p>
+<p>Subscriptions cannot be bought on this website yet. When online payment starts, payments will be handled by <mark class="ph">[Payment provider name]</mark>, whose own terms will also apply.</p>
+<p>If a subscription is not paid, access may be limited to reading records, or suspended.</p>
+<h2 id="terms-and-conditions-cancellation-and-refunds">Cancellation and refunds</h2>
+<p>Cancellation, refunds, failed payments and duplicate payments are covered by the <a href="/refund-policy">Refund Policy</a>.</p>
+<h2 id="terms-and-conditions-school-fees">School fees</h2>
+<p>Fees that parents owe to a school are between the parent and the school. The school sets them and decides on any refund.</p>
+<h2 id="terms-and-conditions-school-data">School data</h2>
+<p>Information entered by a school stays the school's. Scholixia uses it to provide the service, as described in the <a href="/privacy-policy">Privacy Policy</a>. After a subscription ends, the school can ask for its data within <mark class="ph">[Data export period after a subscription ends]</mark>.</p>
+<h2 id="terms-and-conditions-availability-and-changes">Availability and changes</h2>
+<p>We do not promise that the platform will always be available or free of errors. It may be unavailable during maintenance or because of problems outside our control. Features may be added, changed or removed.</p>
+<h2 id="terms-and-conditions-suspension-and-ending-access">Suspension and ending access</h2>
+<p>A school can remove the accounts it created. We may suspend or end access if these terms are broken, if the law requires it, or to protect the platform and its users.</p>
+<h2 id="terms-and-conditions-ownership">Ownership</h2>
+<p>The Scholixia software, name, logo and design belong to Scholixia or its licensors. These terms give you the right to use the platform, not to own or copy it.</p>
+<h2 id="terms-and-conditions-liability">Liability</h2>
+<p>Limit of liability: <mark class="ph">[Liability limit]</mark>. Nothing in these terms removes a right or responsibility that the law does not allow to be removed.</p>
+<h2 id="terms-and-conditions-governing-law">Governing law</h2>
+<p>These terms are governed by <mark class="ph">[Governing law]</mark>. Disputes go to <mark class="ph">[Courts with jurisdiction]</mark>.</p>
+<h2 id="terms-and-conditions-changes-to-these-terms">Changes to these terms</h2>
+<p>We may update these terms. The current version is always on this page, with its effective date.</p>
+<h2 id="terms-and-conditions-contact">Contact</h2>
+<p>Email <mark class="ph">[Support email]</mark> or see the <a href="/contact">Contact page</a>.</p>
+</div>
+  </div>
+</div>
+    </div>
 
-          <!-- Solid Centered Emerald Accent Rule -->
-          <div
-            aria-hidden="true"
-            class="mt-5 sm:mt-6 h-[2px] w-12 bg-[#167B50] dark:bg-[#209C68]"
-          ></div>
-
-          <!-- Brand Tagline Lockup -->
-          <p class="mt-5 sm:mt-6 text-[11px] sm:text-sm font-bold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#1E2923] dark:text-[#F4F5F6]">
-            LESS EFFORT. <span class="text-[#167B50] dark:text-[#209C68]">GREATER IMPACT.</span>
-          </p>
-
-          <!-- Supporting Line -->
-          <p class="mt-2.5 text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] max-w-md">
-            Building a smarter, more connected future for education.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- 3. THREE INDEXED TEASER CARDS (CRISP 1PX SOLID BORDERS)             -->
-    <!-- =================================================================== -->
-    <section class="py-12 sm:py-24 bg-[#FFFFFF] dark:bg-[#16181B] border-y border-[#E2E8E5] dark:border-[#262A2F]">
-      <div class="max-w-5xl mx-auto px-5 sm:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8">
-          <!-- Pillar 01: Effortless Operations -->
-          <article class="rounded-lg bg-[#F5F7F6] dark:bg-[#0F1113] border border-[#E2E8E5] dark:border-[#262A2F] p-6 sm:p-8 transition-colors duration-200 hover:border-[#167B50] dark:hover:border-[#209C68]">
-            <div class="flex items-center justify-between mb-6">
-              <span class="text-xs font-mono font-semibold tracking-wider text-[#167B50] dark:text-[#209C68]">
-                01
-              </span>
-              <div class="w-9 h-9 rounded-md bg-[#FFFFFF] dark:bg-[#16181B] border border-[#E2E8E5] dark:border-[#262A2F] text-[#167B50] dark:text-[#209C68] flex items-center justify-center">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                </svg>
-              </div>
-            </div>
-            <h2 class="text-base sm:text-lg font-bold text-[#1E2923] dark:text-[#F4F5F6] tracking-tight">
-              Effortless Operations
-            </h2>
-            <p class="mt-2 sm:mt-2.5 text-sm text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
-              Streamlined daily rhythms that replace repetitive manual work with quiet
-              precision.
-            </p>
-          </article>
-
-          <!-- Pillar 02: Connected Community -->
-          <article class="rounded-lg bg-[#F5F7F6] dark:bg-[#0F1113] border border-[#E2E8E5] dark:border-[#262A2F] p-6 sm:p-8 transition-colors duration-200 hover:border-[#167B50] dark:hover:border-[#209C68]">
-            <div class="flex items-center justify-between mb-6">
-              <span class="text-xs font-mono font-semibold tracking-wider text-[#167B50] dark:text-[#209C68]">
-                02
-              </span>
-              <div class="w-9 h-9 rounded-md bg-[#FFFFFF] dark:bg-[#16181B] border border-[#E2E8E5] dark:border-[#262A2F] text-[#167B50] dark:text-[#209C68] flex items-center justify-center">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="3" />
-                  <circle cx="19" cy="5" r="2" />
-                  <circle cx="5" cy="19" r="2" />
-                  <line x1="14.2" y1="9.8" x2="17.5" y2="6.5" />
-                  <line x1="9.8" y1="14.2" x2="6.5" y2="17.5" />
-                </svg>
-              </div>
-            </div>
-            <h2 class="text-base sm:text-lg font-bold text-[#1E2923] dark:text-[#F4F5F6] tracking-tight">
-              Connected Community
-            </h2>
-            <p class="mt-2 sm:mt-2.5 text-sm text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
-              A single calm space keeping educators, learners, and families aligned.
-            </p>
-          </article>
-
-          <!-- Pillar 03: Clarity by Design -->
-          <article class="rounded-lg bg-[#F5F7F6] dark:bg-[#0F1113] border border-[#E2E8E5] dark:border-[#262A2F] p-6 sm:p-8 transition-colors duration-200 hover:border-[#167B50] dark:hover:border-[#209C68]">
-            <div class="flex items-center justify-between mb-6">
-              <span class="text-xs font-mono font-semibold tracking-wider text-[#167B50] dark:text-[#209C68]">
-                03
-              </span>
-              <div class="w-9 h-9 rounded-md bg-[#FFFFFF] dark:bg-[#16181B] border border-[#E2E8E5] dark:border-[#262A2F] text-[#167B50] dark:text-[#209C68] flex items-center justify-center">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="3" />
-                  <path d="M9 12l2 2 4-4" />
-                </svg>
-              </div>
-            </div>
-            <h2 class="text-base sm:text-lg font-bold text-[#1E2923] dark:text-[#F4F5F6] tracking-tight">
-              Clarity by Design
-            </h2>
-            <p class="mt-2 sm:mt-2.5 text-sm text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
-              Thoughtful simplicity built around one principle: Minimum Input, Maximum
-              Output.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- 4. MINIMALIST PHILOSOPHY STRIP                                      -->
-    <!-- =================================================================== -->
-    <section class="py-12 sm:py-20">
-      <div class="max-w-3xl mx-auto px-5 sm:px-8 text-center">
-        <p class="text-base sm:text-xl font-bold tracking-tight text-[#1E2923] dark:text-[#F4F5F6]">
-          Minimum Input. <span class="text-[#167B50] dark:text-[#209C68]">Maximum Output.</span>
-        </p>
-        <p class="mt-2 text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF]">
-          Simplifying School Management. Empowering Better Education.
-        </p>
-      </div>
-    </section>
+    <!-- ===== /refund-policy ===== -->
+    <div class="view" id="refund-policy" data-title="Refund and Cancellation Policy | Scholixia">
+<div class="wrap page">
+  <header><h1>Refund and Cancellation Policy</h1><p class="lead">This policy covers subscription payments made by schools to Scholixia.</p><p class="meta">Effective date: <mark class="ph">[Effective date]</mark></p></header>
+  <p class="note">Items marked like <mark class="ph">[this]</mark> are not final yet. They will be completed before Scholixia sells subscriptions.</p>
+  <div class="legal">
+    <nav class="toc" aria-label="On this page"><details><summary>On this page</summary><ul><li><a href="#refund-policy-what-this-policy-covers">What this policy covers</a></li><li><a href="#refund-policy-cancelling-a-subscription">Cancelling a subscription</a></li><li><a href="#refund-policy-when-a-refund-can-be-requested">When a refund can be requested</a></li><li><a href="#refund-policy-when-a-refund-is-not-normally-given">When a refund is not normally given</a></li><li><a href="#refund-policy-failed-payments">Failed payments</a></li><li><a href="#refund-policy-duplicate-transactions">Duplicate transactions</a></li><li><a href="#refund-policy-how-to-ask-for-a-refund">How to ask for a refund</a></li><li><a href="#refund-policy-how-refunds-are-paid">How refunds are paid</a></li><li><a href="#refund-policy-contact">Contact</a></li></ul></details></nav>
+    <div class="prose"><h2 id="refund-policy-what-this-policy-covers">What this policy covers</h2>
+<p>Scholixia sells access to online software. Nothing is shipped. Subscriptions cannot be bought on this website yet; this policy will apply when they can.</p>
+<p>It does not cover school fees. Those are paid to the school, and the school decides on any refund.</p>
+<h2 id="refund-policy-cancelling-a-subscription">Cancelling a subscription</h2>
+<p>A school's authorised administrator can ask to cancel by writing to <mark class="ph">[Support email]</mark> with the school name and the registered contact details. Notice period: <mark class="ph">[Cancellation notice period]</mark>. Renewal: <mark class="ph">[Renewal method: automatic or manual]</mark>.</p>
+<p>Cancelling stops future renewals. It does not by itself create a refund for time already paid for. Unused time: <mark class="ph">[Rule for unused subscription time]</mark>.</p>
+<h2 id="refund-policy-when-a-refund-can-be-requested">When a refund can be requested</h2>
+<p>A school can ask us to review a payment when:</p>
+<ul><li>The same subscription was paid for more than once</li><li>The amount charged was different from the agreed price</li><li>Payment was taken but the subscription was not activated</li></ul>
+<p>Time limit for a request: <mark class="ph">[Time limit for a refund request]</mark>. Each request is checked against our payment records before a decision is made.</p>
+<h2 id="refund-policy-when-a-refund-is-not-normally-given">When a refund is not normally given</h2>
+<ul><li>The subscription was used and the school later changed its mind</li><li>Access was suspended because the <a href="/terms-and-conditions">Terms and Conditions</a> were broken</li><li>The payment was a school fee, not a Scholixia subscription</li></ul>
+<p>This does not affect any refund right you have by law.</p>
+<h2 id="refund-policy-failed-payments">Failed payments</h2>
+<p>If a payment fails, the subscription is not activated or renewed by that payment. If money left your account, check with your bank first, because banks often reverse failed payments themselves. If it is not returned, contact us with the details listed below.</p>
+<h2 id="refund-policy-duplicate-transactions">Duplicate transactions</h2>
+<p>If you were charged more than once for the same subscription, send us the reference number of each payment. We will compare them with our records and those of the payment provider. If a duplicate is confirmed, it can be refunded under this policy.</p>
+<h2 id="refund-policy-how-to-ask-for-a-refund">How to ask for a refund</h2>
+<p>Write to <mark class="ph">[Support email]</mark> with:</p>
+<ul><li>School name and your name</li><li>Date and amount of the payment</li><li>Payment or transaction reference number</li><li>The reason for the request</li></ul>
+<p>Never send a full card number, CVV, PIN, password or one-time code.</p>
+<h2 id="refund-policy-how-refunds-are-paid">How refunds are paid</h2>
+<p>An approved refund is sent to the original payment method where possible. Processing time: <mark class="ph">[Refund processing time]</mark>. Your bank may need extra time to show it.</p>
+<h2 id="refund-policy-contact">Contact</h2>
+<p>Email <mark class="ph">[Support email]</mark>, phone <mark class="ph">[Support phone number]</mark>, or see the <a href="/contact">Contact page</a>.</p>
+</div>
+  </div>
+</div>
+    </div>
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- 5. MINIMAL COPYRIGHT FOOTER                                           -->
-  <!-- ===================================================================== -->
-  <footer class="border-t border-[#E2E8E5] dark:border-[#262A2F] py-7 sm:py-8">
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 text-xs text-[#64748B] dark:text-[#9CA3AF]">
-      <div class="inline-flex items-center gap-2">
-        <span class="w-2 h-2 bg-[#167B50] dark:bg-[#209C68]" aria-hidden="true"></span>
-        <span class="font-semibold text-[#1E2923] dark:text-[#F4F5F6]">Scholixia</span>
+  <footer class="foot">
+    <div class="wrap">
+      <div class="cols">
+        <div class="about">
+          <a class="brand" href="/"><svg class="mark" viewBox="0 0 1178 1422" aria-hidden="true"><path class="b" d="M12 656 294 486V680L613 862V1006Z"/><path class="b" d="M549 449 1178 792V1041L549 1422 0 1100V813L586 1153 847 997V851L549 682Z"/><path class="f" d="M12 354 618 0 1178 321V629L599 306 12 656Z"/></svg>Scholixia</a>
+          <p>Minimum Input, Maximum Output.</p>
+          <p>Scholixia is a school-management software platform (SaaS). It is not a school, college or other educational institution.</p>
+        </div>
+        <nav aria-label="Scholixia"><h2>Scholixia</h2><ul><li><a href="/about">About</a></li><li><a href="/school-management-software">School Management Software</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+        <nav aria-label="Policies"><h2>Policies</h2><ul><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms-and-conditions">Terms and Conditions</a></li><li><a href="/refund-policy">Refund Policy</a></li></ul></nav>
       </div>
-      <p>&copy; 2026 Scholixia. All rights reserved.</p>
+      <p class="copy">&copy; 2026 Scholixia. All rights reserved.</p>
     </div>
   </footer>
 
-  <!-- Device Theme Sync, Status Bar Sync & Manual Toggle Script -->
   <script>
     (function () {
-      const root = document.documentElement;
-      const toggleBtn = document.getElementById('theme-toggle');
-      const themeMeta = document.getElementById('theme-color-meta');
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      var root = document.documentElement;
+      function all(selector, action) { document.querySelectorAll(selector).forEach(action); }
 
-      function applyTheme(isDark) {
-        root.classList.toggle('dark', isDark);
-        const bgHex = isDark ? '#0F1113' : '#F5F7F6';
-        root.style.backgroundColor = bgHex;
-
-        if (themeMeta) {
-          themeMeta.setAttribute('content', bgHex);
-        }
-
-        if (toggleBtn) {
-          toggleBtn.setAttribute(
-            'aria-label',
-            isDark ? 'Switch to light theme' : 'Switch to dark theme'
-          );
-        }
-      }
-
-      // Initialize strictly from device preference
-      applyTheme(mediaQuery.matches);
-
-      // Update live when OS/device theme changes
-      const handleSystemChange = (event) => {
-        applyTheme(event.matches);
-      };
-
-      if (typeof mediaQuery.addEventListener === 'function') {
-        mediaQuery.addEventListener('change', handleSystemChange);
-      } else if (typeof mediaQuery.addListener === 'function') {
-        mediaQuery.addListener(handleSystemChange);
-      }
-
-      // Manual session toggle
-      if (toggleBtn) {
-        toggleBtn.addEventListener('click', () => {
-          const isCurrentlyDark = root.classList.contains('dark');
-          applyTheme(!isCurrentlyDark);
+      function show() {
+        var view = document.getElementById(root.dataset.view);
+        document.title = view.dataset.title;
+        all('.nav a', function (a) {
+          if (a.getAttribute('href') === '/' + view.id) a.setAttribute('aria-current', 'page');
+          else a.removeAttribute('aria-current');
         });
       }
+
+      // A detail that has been filled in no longer starts with "[".
+      all('.ph', function (mark) {
+        if (mark.textContent.trim().charAt(0) !== '[') mark.replaceWith(mark.textContent);
+      });
+      all('.view', function (view) {
+        var note = view.querySelector('.note');
+        if (note && view.querySelectorAll('.ph').length === note.querySelectorAll('.ph').length) note.remove();
+      });
+
+      document.querySelector('.theme').addEventListener('click', function () {
+        try { sessionStorage.setItem('theme', root.dataset.theme === 'dark' ? 'light' : 'dark'); } catch (e) { /* storage blocked */ }
+        window.site.theme();
+      });
+      if (matchMedia('(min-width: 900px)').matches) all('.toc details', function (d) { d.open = true; });
+
+      // When this file is opened straight from a folder, links switch pages inside it.
+      if (location.protocol === 'file:') {
+        all('a[href^="/"]', function (a) { a.href = '#' + a.getAttribute('href'); });
+        addEventListener('hashchange', function () {
+          if (location.hash.indexOf('#/') !== 0) return;
+          window.site.route(); show(); scrollTo(0, 0);
+        });
+      }
+      show();
     })();
   </script>
 </body>
